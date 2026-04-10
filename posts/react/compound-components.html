@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Compound Components</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: #0f0f0f; display: flex; justify-content: center; align-items: center; min-height: 100vh; font-family: 'Menlo','Monaco','Courier New',monospace; padding: 40px 20px; }
+    .window { width: 100%; max-width: 680px; background: #1e1e1e; border-radius: 12px; overflow: hidden; box-shadow: 0 30px 80px rgba(0,0,0,.8); border: 1px solid #333; }
+    .titlebar { background: #2d2d2d; padding: 14px 18px; display: flex; align-items: center; gap: 8px; border-bottom: 1px solid #3a3a3a; }
+    .dot { width: 13px; height: 13px; border-radius: 50%; }
+    .dot-red { background: #ff5f57; } .dot-yellow { background: #febc2e; } .dot-green { background: #28c840; }
+    .titlebar-label { margin-left: 12px; color: #6b6b6b; font-size: 13px; }
+    .content { padding: 28px 32px 36px; }
+    .headline { color: #e2e2e2; font-size: 15px; font-weight: bold; margin-bottom: 20px; }
+    .headline span { color: #61dafb; }
+    .section-title { color: #6b6b6b; font-size: 11px; text-transform: uppercase; letter-spacing: 1.2px; margin-bottom: 10px; margin-top: 22px; }
+    .compare { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .comp { background: #252525; border: 1px solid #333; border-radius: 8px; padding: 14px 16px; }
+    .comp-title { font-size: 11px; font-weight: bold; margin-bottom: 8px; }
+    .comp.bad .comp-title { color: #f87171; }
+    .comp.good .comp-title { color: #34d399; }
+    pre { font-size: 11px; line-height: 1.6; color: #e2e2e2; white-space: pre-wrap; }
+    .kw { color: #ff7b72; } .fn { color: #d2a8ff; } .str { color: #a5d6ff; } .cm { color: #8b949e; }
+    .code-block { background: #0d1117; border: 1px solid #30363d; border-radius: 8px; padding: 14px 18px; }
+    .code-label { font-size: 10px; color: #6b6b6b; margin-bottom: 8px; text-transform: uppercase; }
+    .benefits { background: #252525; border: 1px solid #333; border-radius: 8px; padding: 14px 16px; }
+    .benefit { font-size: 12px; color: #9ca3af; padding: 5px 0; border-bottom: 1px solid #2e2e2e; display: flex; gap: 8px; line-height: 1.5; }
+    .benefit:last-child { border-bottom: none; }
+    .benefit strong { color: #34d399; }
+    .conclusion { background: #252525; border-left: 3px solid #61dafb; border-radius: 0 8px 8px 0; padding: 14px 16px; }
+    .conclusion p { font-size: 12px; color: #9ca3af; line-height: 1.7; }
+    .conclusion p strong { color: #61dafb; }
+    .footer { margin-top: 24px; padding-top: 18px; border-top: 1px solid #2e2e2e; display: flex; justify-content: space-between; align-items: center; }
+    .tags { display: flex; flex-wrap: wrap; gap: 8px; }
+    .tag { font-size: 11px; color: #61dafb; background: #0d2233; padding: 3px 9px; border-radius: 4px; }
+    .author { font-size: 11px; color: #4b5563; }
+    a.back { display: inline-block; margin-bottom: 16px; color: #61dafb; font-size: 12px; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="window">
+    <div class="titlebar">
+      <div class="dot dot-red"></div><div class="dot dot-yellow"></div><div class="dot dot-green"></div>
+      <span class="titlebar-label">terminal — zsh</span>
+    </div>
+    <div class="content">
+      <a class="back" href="../../index.html">← voltar ao índice</a>
+      <p class="headline">Compound Components — pattern no <span>React</span></p>
+
+      <p class="section-title">o problema que resolve</p>
+      <div class="compare">
+        <div class="comp bad">
+          <div class="comp-title">❌ prop drilling</div>
+          <pre>&lt;<span class="fn">Select</span>
+  label=<span class="str">"País"</span>
+  options={opts}
+  placeholder=<span class="str">"Selecione"</span>
+  showSearch={<span class="kw">true</span>}
+  searchPlaceholder=<span class="str">"Buscar..."</span>
+  onSearch={fn}
+  renderOption={fn}
+  renderEmpty={fn}
+/&gt;</pre>
+        </div>
+        <div class="comp good">
+          <div class="comp-title">✅ compound</div>
+          <pre>&lt;<span class="fn">Select</span>&gt;
+  &lt;<span class="fn">Select.Label</span>&gt;País&lt;/<span class="fn">Select.Label</span>&gt;
+  &lt;<span class="fn">Select.Search</span> /&gt;
+  &lt;<span class="fn">Select.Options</span>&gt;
+    {opts.<span class="fn">map</span>(o =&gt;
+      &lt;<span class="fn">Select.Option</span>
+        key={o.id} /&gt;)}
+  &lt;/<span class="fn">Select.Options</span>&gt;
+&lt;/<span class="fn">Select</span>&gt;</pre>
+        </div>
+      </div>
+
+      <p class="section-title">como implementar</p>
+      <div class="code-block">
+        <div class="code-label">select.tsx</div>
+        <pre><span class="kw">const</span> SelectContext = <span class="fn">createContext</span>({})
+
+<span class="kw">function</span> <span class="fn">Select</span>({ children }) {
+  <span class="kw">const</span> [value, setValue] = <span class="fn">useState</span>(<span class="kw">null</span>)
+  <span class="kw">return</span> (
+    &lt;<span class="fn">SelectContext</span>.Provider value={{ value, setValue }}&gt;
+      {children}
+    &lt;/<span class="fn">SelectContext</span>.Provider&gt;
+  )
+}
+
+<span class="cm">// sub-componentes acessam o contexto diretamente</span>
+Select.Option = <span class="kw">function</span>({ children, value }) {
+  <span class="kw">const</span> ctx = <span class="fn">useContext</span>(SelectContext)
+  <span class="kw">return</span> &lt;li onClick={() =&gt; ctx.<span class="fn">setValue</span>(value)}&gt;{children}&lt;/li&gt;
+}
+
+<span class="kw">export</span> { Select }</pre>
+      </div>
+
+      <p class="section-title">por que usar</p>
+      <div class="benefits">
+        <div class="benefit">✓ <strong>API flexível</strong> — o consumidor monta a estrutura que precisa</div>
+        <div class="benefit">✓ <strong>Sem prop drilling</strong> — estado compartilhado via Context interno</div>
+        <div class="benefit">✓ <strong>Composição</strong> — adicionar partes sem quebrar a API existente</div>
+        <div class="benefit">✓ <strong>Legível</strong> — JSX espelha a estrutura visual do componente</div>
+      </div>
+
+      <p class="section-title">conclusão</p>
+      <div class="conclusion">
+        <p>Compound Components brilham em <strong>componentes ricos e configuráveis</strong> como Select, Tabs, Accordion, Modal. Se você está passando mais de 4-5 props de configuração, provavelmente é a hora de considerar esse pattern.</p>
+      </div>
+
+      <div class="footer">
+        <div class="tags"><span class="tag">#react</span><span class="tag">#frontend</span><span class="tag">#patterns</span><span class="tag">#javascript</span></div>
+        <span class="author">linkedin post</span>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

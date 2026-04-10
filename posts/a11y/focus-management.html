@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Focus Management em SPAs</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: #0f0f0f; display: flex; justify-content: center; align-items: center; min-height: 100vh; font-family: 'Menlo','Monaco','Courier New',monospace; padding: 40px 20px; }
+    .window { width: 100%; max-width: 680px; background: #1e1e1e; border-radius: 12px; overflow: hidden; box-shadow: 0 30px 80px rgba(0,0,0,.8); border: 1px solid #333; }
+    .titlebar { background: #2d2d2d; padding: 14px 18px; display: flex; align-items: center; gap: 8px; border-bottom: 1px solid #3a3a3a; }
+    .dot { width: 13px; height: 13px; border-radius: 50%; }
+    .dot-red { background: #ff5f57; } .dot-yellow { background: #febc2e; } .dot-green { background: #28c840; }
+    .titlebar-label { margin-left: 12px; color: #6b6b6b; font-size: 13px; }
+    .content { padding: 28px 32px 36px; }
+    .headline { color: #e2e2e2; font-size: 15px; font-weight: bold; margin-bottom: 20px; }
+    .headline span { color: #38bdf8; }
+    .section-title { color: #6b6b6b; font-size: 11px; text-transform: uppercase; letter-spacing: 1.2px; margin-bottom: 10px; margin-top: 22px; }
+    .scenario { background: #252525; border: 1px solid #333; border-radius: 8px; padding: 14px 18px; margin-bottom: 10px; }
+    .scenario-title { font-size: 12px; font-weight: bold; color: #38bdf8; margin-bottom: 8px; }
+    pre { font-size: 11px; line-height: 1.6; color: #e2e2e2; white-space: pre-wrap; background: #0d1117; border-radius: 6px; padding: 10px 12px; }
+    .kw { color: #ff7b72; } .fn { color: #d2a8ff; } .str { color: #a5d6ff; } .cm { color: #8b949e; }
+    .tip { font-size: 11px; color: #9ca3af; margin-top: 8px; line-height: 1.5; }
+    .tip strong { color: #e2e2e2; }
+    .checklist { background: #252525; border: 1px solid #333; border-radius: 8px; padding: 14px 16px; }
+    .check { font-size: 12px; color: #9ca3af; padding: 5px 0; border-bottom: 1px solid #2e2e2e; display: flex; gap: 8px; }
+    .check:last-child { border-bottom: none; }
+    .check strong { color: #34d399; }
+    .conclusion { background: #252525; border-left: 3px solid #38bdf8; border-radius: 0 8px 8px 0; padding: 14px 16px; }
+    .conclusion p { font-size: 12px; color: #9ca3af; line-height: 1.7; }
+    .conclusion p strong { color: #38bdf8; }
+    .footer { margin-top: 24px; padding-top: 18px; border-top: 1px solid #2e2e2e; display: flex; justify-content: space-between; align-items: center; }
+    .tags { display: flex; flex-wrap: wrap; gap: 8px; }
+    .tag { font-size: 11px; color: #61dafb; background: #0d2233; padding: 3px 9px; border-radius: 4px; }
+    .author { font-size: 11px; color: #4b5563; }
+    a.back { display: inline-block; margin-bottom: 16px; color: #61dafb; font-size: 12px; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="window">
+    <div class="titlebar">
+      <div class="dot dot-red"></div><div class="dot dot-yellow"></div><div class="dot dot-green"></div>
+      <span class="titlebar-label">terminal — zsh</span>
+    </div>
+    <div class="content">
+      <a class="back" href="../../index.html">← voltar ao índice</a>
+      <p class="headline">Focus Management em <span>SPAs</span></p>
+
+      <p class="section-title">cenário 1 — navegação entre rotas</p>
+      <div class="scenario">
+        <div class="scenario-title">Problema: foco fica na nav ao trocar de página</div>
+        <pre><span class="cm">// após navegar para nova rota, mover foco para o conteúdo</span>
+<span class="kw">function</span> <span class="fn">useRouteFocus</span>() {
+  <span class="kw">const</span> location = <span class="fn">useLocation</span>()
+  <span class="kw">const</span> mainRef = <span class="fn">useRef</span>()
+
+  <span class="fn">useEffect</span>(() => {
+    mainRef.current?.<span class="fn">focus</span>()
+  }, [location.pathname])
+
+  <span class="kw">return</span> mainRef
+}</pre>
+        <div class="tip">O elemento <strong>&lt;main&gt;</strong> deve ter tabindex="-1" para poder receber foco programático</div>
+      </div>
+
+      <p class="section-title">cenário 2 — modal / dialog</p>
+      <div class="scenario">
+        <div class="scenario-title">Foco deve ir para o modal e ficar preso dentro</div>
+        <pre><span class="cm">// ao abrir: focar o primeiro elemento interativo</span>
+<span class="fn">useEffect</span>(() => {
+  <span class="kw">if</span> (isOpen) firstFocusable?.<span class="fn">focus</span>()
+  <span class="kw">else</span>        triggerRef.current?.<span class="fn">focus</span>() <span class="cm">// ao fechar: voltar</span>
+}, [isOpen])
+
+<span class="cm">// trap focus — impedir Tab de sair do modal</span>
+<span class="cm">// use: @radix-ui/react-focus-trap ou focus-trap-react</span></pre>
+      </div>
+
+      <p class="section-title">checklist de focus management</p>
+      <div class="checklist">
+        <div class="check">✓ <strong>Rotas:</strong> mover foco para &lt;main&gt; ou h1 ao navegar</div>
+        <div class="check">✓ <strong>Modais:</strong> focar primeiro elemento ao abrir, voltar ao trigger ao fechar</div>
+        <div class="check">✓ <strong>Drawers/Menus:</strong> trap focus enquanto aberto, Esc fecha</div>
+        <div class="check">✓ <strong>Toasts/Alerts:</strong> usar aria-live para anunciar sem mover foco</div>
+        <div class="check">✓ <strong>Loading:</strong> aria-busy="true" e desabilitar interações durante fetch</div>
+      </div>
+
+      <p class="section-title">conclusão</p>
+      <div class="conclusion">
+        <p>Em SPAs, as transições não recarregam a página — o browser não reseta o foco. <strong>Gerenciar o foco manualmente</strong> é responsabilidade do dev e é o que diferencia uma app acessível de uma que só parece acessível.</p>
+      </div>
+
+      <div class="footer">
+        <div class="tags"><span class="tag">#a11y</span><span class="tag">#react</span><span class="tag">#frontend</span><span class="tag">#acessibilidade</span></div>
+        <span class="author">linkedin post</span>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

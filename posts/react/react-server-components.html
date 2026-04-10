@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>React Server Components</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: #0f0f0f; display: flex; justify-content: center; align-items: center; min-height: 100vh; font-family: 'Menlo','Monaco','Courier New',monospace; padding: 40px 20px; }
+    .window { width: 100%; max-width: 680px; background: #1e1e1e; border-radius: 12px; overflow: hidden; box-shadow: 0 30px 80px rgba(0,0,0,.8); border: 1px solid #333; }
+    .titlebar { background: #2d2d2d; padding: 14px 18px; display: flex; align-items: center; gap: 8px; border-bottom: 1px solid #3a3a3a; }
+    .dot { width: 13px; height: 13px; border-radius: 50%; }
+    .dot-red { background: #ff5f57; } .dot-yellow { background: #febc2e; } .dot-green { background: #28c840; }
+    .titlebar-label { margin-left: 12px; color: #6b6b6b; font-size: 13px; }
+    .content { padding: 28px 32px 36px; }
+    .headline { color: #e2e2e2; font-size: 15px; font-weight: bold; margin-bottom: 20px; }
+    .headline span { color: #61dafb; }
+    .section-title { color: #6b6b6b; font-size: 11px; text-transform: uppercase; letter-spacing: 1.2px; margin-bottom: 10px; margin-top: 22px; }
+    .model { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .model-card { background: #252525; border: 1px solid #333; border-radius: 8px; padding: 14px 16px; }
+    .model-title { font-size: 12px; font-weight: bold; margin-bottom: 10px; }
+    .model-card.server .model-title { color: #34d399; }
+    .model-card.client .model-title { color: #61dafb; }
+    .model-item { font-size: 11px; color: #9ca3af; padding: 3px 0; display: flex; gap: 6px; }
+    .model-item strong { color: #e2e2e2; }
+    .code-block { background: #0d1117; border: 1px solid #30363d; border-radius: 8px; padding: 14px 18px; }
+    .code-label { font-size: 10px; color: #6b6b6b; margin-bottom: 8px; text-transform: uppercase; }
+    pre { font-size: 11px; line-height: 1.6; color: #e2e2e2; white-space: pre-wrap; }
+    .kw { color: #ff7b72; } .fn { color: #d2a8ff; } .str { color: #a5d6ff; } .cm { color: #8b949e; }
+    .pains { background: #252525; border: 1px solid #333; border-radius: 8px; padding: 14px 16px; }
+    .pain { display: flex; gap: 10px; padding: 6px 0; border-bottom: 1px solid #2e2e2e; font-size: 12px; line-height: 1.5; }
+    .pain:last-child { border-bottom: none; }
+    .pain-icon { flex-shrink: 0; }
+    .pain-text { color: #9ca3af; }
+    .pain-text strong { color: #e2e2e2; }
+    .conclusion { background: #252525; border-left: 3px solid #61dafb; border-radius: 0 8px 8px 0; padding: 14px 16px; }
+    .conclusion p { font-size: 12px; color: #9ca3af; line-height: 1.7; }
+    .conclusion p strong { color: #61dafb; }
+    .footer { margin-top: 24px; padding-top: 18px; border-top: 1px solid #2e2e2e; display: flex; justify-content: space-between; align-items: center; }
+    .tags { display: flex; flex-wrap: wrap; gap: 8px; }
+    .tag { font-size: 11px; color: #61dafb; background: #0d2233; padding: 3px 9px; border-radius: 4px; }
+    .author { font-size: 11px; color: #4b5563; }
+    a.back { display: inline-block; margin-bottom: 16px; color: #61dafb; font-size: 12px; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="window">
+    <div class="titlebar">
+      <div class="dot dot-red"></div><div class="dot dot-yellow"></div><div class="dot dot-green"></div>
+      <span class="titlebar-label">terminal — zsh</span>
+    </div>
+    <div class="content">
+      <a class="back" href="../../index.html">← voltar ao índice</a>
+      <p class="headline">React Server Components — dores e ganhos <span>reais</span></p>
+
+      <p class="section-title">dois mundos distintos</p>
+      <div class="model">
+        <div class="model-card server">
+          <div class="model-title">Server Components</div>
+          <div class="model-item">✓ <span>Acessa banco direto</span></div>
+          <div class="model-item">✓ <span>Zero JS no cliente</span></div>
+          <div class="model-item">✓ <span>Fetch sem useEffect</span></div>
+          <div class="model-item">✗ <span>Sem useState/hooks</span></div>
+          <div class="model-item">✗ <span>Sem event listeners</span></div>
+        </div>
+        <div class="model-card client">
+          <div class="model-title">Client Components</div>
+          <div class="model-item">✓ <span>useState, useEffect</span></div>
+          <div class="model-item">✓ <span>Interatividade</span></div>
+          <div class="model-item">✓ <span>Browser APIs</span></div>
+          <div class="model-item">✗ <span>Fetch = waterfall</span></div>
+          <div class="model-item">✗ <span>JS enviado ao cliente</span></div>
+        </div>
+      </div>
+
+      <p class="section-title">fetch direto no componente</p>
+      <div class="code-block">
+        <div class="code-label">app/products/page.tsx (server)</div>
+        <pre><span class="cm">// sem useEffect, sem loading state, sem client-side fetch</span>
+<span class="kw">async function</span> <span class="fn">ProductsPage</span>() {
+  <span class="kw">const</span> products = <span class="kw">await</span> db.products.<span class="fn">findMany</span>()
+
+  <span class="kw">return</span> (
+    &lt;<span class="fn">ul</span>&gt;
+      {products.<span class="fn">map</span>(p => &lt;<span class="fn">li</span> key={p.id}&gt;{p.name}&lt;/<span class="fn">li</span>&gt;)}
+    &lt;/<span class="fn">ul</span>&gt;
+  )
+}</pre>
+      </div>
+
+      <p class="section-title">as dores reais</p>
+      <div class="pains">
+        <div class="pain"><span class="pain-icon">😓</span><div class="pain-text"><strong>Prop drilling de contexto:</strong> Context API não funciona em Server Components — você passa dados via props ou usa Server Actions</div></div>
+        <div class="pain"><span class="pain-icon">😓</span><div class="pain-text"><strong>Boundary de "use client":</strong> marcar um componente como client faz toda sua subárvore virar client também</div></div>
+        <div class="pain"><span class="pain-icon">😓</span><div class="pain-text"><strong>Debugging:</strong> erros de server/client mixing são confusos no início — mensagens de erro pouco descritivas</div></div>
+        <div class="pain"><span class="pain-icon">✅</span><div class="pain-text"><strong>Ganho real:</strong> dashboards com muitos fetches ficam visivelmente mais rápidos — sem waterfall de dados</div></div>
+      </div>
+
+      <p class="section-title">conclusão</p>
+      <div class="conclusion">
+        <p>RSC <strong>não é a solução para tudo</strong>, mas resolve muito bem o problema de fetch de dados pesado. A curva de aprendizado existe — o modelo mental muda. Vale o investimento para apps data-heavy no Next.js 14+.</p>
+      </div>
+
+      <div class="footer">
+        <div class="tags"><span class="tag">#react</span><span class="tag">#nextjs</span><span class="tag">#frontend</span><span class="tag">#rsc</span></div>
+        <span class="author">linkedin post</span>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

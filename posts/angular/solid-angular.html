@@ -1,0 +1,1106 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>S.O.L.I.D no Angular</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Inter:wght@400;600;700;800&display=swap');
+
+    body {
+      background: #050811;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 48px;
+      padding: 48px 0 80px;
+      font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+    }
+
+    .slide {
+      width: 1080px;
+      height: 1350px;
+      background: #0a0e17;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .window {
+      width: 984px;
+      height: 1262px;
+      background: #0e1423;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1px solid #1c263c;
+      box-shadow: 0 32px 80px rgba(0,0,0,.9);
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ── titlebar ── */
+    .titlebar {
+      background: #131b2f;
+      padding: 0 32px;
+      height: 70px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
+      border-bottom: 1px solid #1c263c;
+      justify-content: space-between;
+    }
+    .dots { display: flex; gap: 10px; }
+    .dot { width: 18px; height: 18px; border-radius: 50%; }
+    .dot-r { background: #ff5f57; }
+    .dot-y { background: #febc2e; }
+    .dot-g { background: #28c840; }
+    .slide-badge {
+      font-family: 'JetBrains Mono', 'Courier New', monospace;
+      font-size: 20px;
+      color: #64748b;
+      background: #0a0e17;
+      border: 1px solid #1c263c;
+      padding: 5px 16px;
+      border-radius: 20px;
+    }
+
+    /* ── content ── */
+    .content {
+      padding: 44px 52px 40px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* ── tipografia ── */
+    .headline {
+      color: #f1f5f9;
+      font-size: 80px;
+      font-weight: 800;
+      line-height: 1.15;
+      margin-bottom: 30px;
+      letter-spacing: -1px;
+    }
+
+    .subtitle {
+      font-size: 36px;
+      color: #94a3b8;
+      line-height: 1.45;
+      margin-bottom: 32px;
+      font-weight: 700;
+    }
+
+    /* ── cores distintivas do SOLID ── */
+    .color-s { color: #ff3b30; }
+    .border-s { border-left-color: #ff3b30 !important; }
+    .badge-s { background: rgba(255, 59, 48, 0.15); color: #ff3b30; border: 1px solid rgba(255, 59, 48, 0.3); }
+
+    .color-o { color: #ff9500; }
+    .border-o { border-left-color: #ff9500 !important; }
+    .badge-o { background: rgba(255, 149, 0, 0.15); color: #ff9500; border: 1px solid rgba(255, 149, 0, 0.3); }
+
+    .color-l { color: #ffd60a; }
+    .border-l { border-left-color: #ffd60a !important; }
+    .badge-l { background: rgba(255, 214, 10, 0.15); color: #ffd60a; border: 1px solid rgba(255, 214, 10, 0.3); }
+
+    .color-i { color: #32d74b; }
+    .border-i { border-left-color: #32d74b !important; }
+    .badge-i { background: rgba(50, 215, 75, 0.15); color: #32d74b; border: 1px solid rgba(50, 215, 75, 0.3); }
+
+    .color-d { color: #32ade6; }
+    .border-d { border-left-color: #32ade6 !important; }
+    .badge-d { background: rgba(50, 173, 230, 0.15); color: #32ade6; border: 1px solid rgba(50, 173, 230, 0.3); }
+
+    .badge {
+      display: inline-block;
+      padding: 8px 16px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 20px;
+      font-family: 'JetBrains Mono', monospace;
+      margin-bottom: 24px;
+    }
+
+    /* ── blocos de texto principais ── */
+    .text-block {
+      background: #131b2f;
+      border: 1px solid #1c263c;
+      border-left: 4px solid #1c263c;
+      border-radius: 0 12px 12px 0;
+      padding: 24px 28px;
+      margin-bottom: 24px;
+    }
+    .text-block.no-border {
+      border-left: 1px solid #1c263c;
+      border-radius: 12px;
+    }
+    .text-block p { font-size: 28px; color: #cbd5e1; line-height: 1.6; }
+    .text-block p strong { color: #f1f5f9; }
+
+    /* ── Blocos Genéricos de Elemento ── */
+    .example-box {
+      background: #131b2f;
+      border: 1px solid #1c263c;
+      border-left: 6px solid #1c263c;
+      border-radius: 12px;
+      padding: 20px 24px;
+      margin-bottom: 14px;
+    }
+    .example-box .ex-title {
+      font-family: 'JetBrains Mono', 'Courier New', monospace;
+      font-size: 22px;
+      font-weight: 700;
+      margin-bottom: 10px;
+      letter-spacing: -0.5px;
+    }
+    .example-box p { font-size: 20px; color: #cbd5e1; line-height: 1.5; margin-bottom: 0px; }
+
+    /* ── code blocks premium ── */
+    .code-block {
+      background: #0d1117;
+      border: 1px solid #30363d;
+      border-radius: 12px;
+      padding: 16px 24px;
+      margin-bottom: 14px;
+      font-family: 'JetBrains Mono', 'Courier New', monospace;
+      font-size: 19px;
+      color: #c9d1d9;
+      overflow-x: hidden;
+      white-space: pre-wrap;
+      word-break: break-word;
+      line-height: 1.5;
+      box-shadow: inset 0 0 16px rgba(0,0,0,0.5);
+    }
+    
+    .code-block::-webkit-scrollbar {
+      display: none;
+    }
+    .code-block .keyword { color: #ff7b72; }
+    .code-block .class { color: #d2a8ff; }
+    .code-block .string { color: #a5d6ff; }
+    .code-block .comment { color: #8b949e; font-style: italic; }
+    .code-block .decorator { color: #79c0ff; }
+    .code-block .tag { color: #7ee787; }
+
+    /* ── Bloco O PORQUÊ (Motivação) ── */
+    .why-box {
+      background: rgba(19, 27, 47, 0.4);
+      border: 1px dashed #30363d;
+      border-radius: 12px;
+      padding: 18px 24px;
+      margin-top: 4px;
+      margin-bottom: 16px;
+      position: relative;
+    }
+    .why-box::before {
+      content: '';
+      position: absolute;
+      top: -1px; left: -1px; bottom: -1px; width: 6px;
+      border-radius: 12px 0 0 12px;
+    }
+    
+    .why-box.s::before { background: #ff3b30; }
+    .why-box.o::before { background: #ff9500; }
+    .why-box.l::before { background: #ffd60a; }
+    .why-box.i::before { background: #32d74b; }
+    .why-box.d::before { background: #32ade6; }
+    
+    .why-box .why-title {
+      font-family: 'JetBrains Mono', 'Courier New', monospace;
+      font-size: 22px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .why-box p {
+      font-size: 20px;
+      color: #94a3b8;
+      line-height: 1.55;
+    }
+    .why-box p strong {
+      color: #f1f5f9;
+      font-weight: 700;
+    }
+
+    /* ── CTA ── */
+    .cta {
+      background: #0b101c;
+      border: 1px solid #32ade6;
+      border-radius: 16px;
+      padding: 30px;
+      text-align: center;
+      margin-top: auto;
+      box-shadow: 0 0 30px rgba(50, 173, 230, 0.15);
+    }
+    .cta p { font-size: 28px; color: #94a3b8; line-height: 1.7; }
+    .cta p strong { color: #f1f5f9; }
+
+    /* ── footer ── */
+    .footer { margin-top: auto; padding-top: 22px; border-top: 1px solid #1c263c; display: flex; justify-content: flex-end; }
+    .author { font-size: 22px; color: #64748b; }
+    .author strong { color: #cbd5e1; }
+
+    /* ── print ── */
+    @media print {
+      * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+      @page { size: 1080px 1350px; margin: 0; }
+      html, body { background: #0a0e17; gap: 0; padding: 0; }
+      .slide { page-break-after: always; break-after: page; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- SLIDE 1: CAPA -->
+<div class="slide">
+  <div class="window">
+    <div class="titlebar">
+      <div class="dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div>
+      <span class="slide-badge">1 / 23</span>
+    </div>
+    <div class="content" style="padding: 0; background: #0e1423; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative;">
+      
+      <div style="position: absolute; top: -10%; left: -20%; width: 600px; height: 600px; background: rgba(50, 173, 230, 0.2); filter: blur(120px); border-radius: 50%; pointer-events: none;"></div>
+      <div style="position: absolute; bottom: -10%; right: -20%; width: 500px; height: 500px; background: rgba(255, 59, 48, 0.15); filter: blur(100px); border-radius: 50%; pointer-events: none;"></div>
+      
+      <div style="z-index: 10; text-align: center; width: 100%; padding: 60px;">
+        <div style="display: flex; gap: 16px; justify-content: center; margin-bottom: 60px;">
+           <span style="font-size: 96px; font-weight: 800; color: #ff3b30; text-shadow: 0 0 30px rgba(255, 59, 48, 0.3);">S.</span>
+           <span style="font-size: 96px; font-weight: 800; color: #ff9500; text-shadow: 0 0 30px rgba(255, 149, 0, 0.3);">O.</span>
+           <span style="font-size: 96px; font-weight: 800; color: #ffd60a; text-shadow: 0 0 30px rgba(255, 214, 10, 0.3);">L.</span>
+           <span style="font-size: 96px; font-weight: 800; color: #32d74b; text-shadow: 0 0 30px rgba(50, 215, 75, 0.3);">I.</span>
+           <span style="font-size: 96px; font-weight: 800; color: #32ade6; text-shadow: 0 0 30px rgba(50, 173, 230, 0.3);">D.</span>
+        </div>
+        
+        <h1 style="color: #f1f5f9; font-size: 86px; font-weight: 800; line-height: 1.15; margin-bottom: 40px; letter-spacing: -2px;">
+          Princípios no<br/><span style="color: #dd0031; text-shadow: 0 0 40px rgba(221,0,49, 0.4);">Angular</span>
+        </h1>
+        
+        <div style="background: rgba(19, 27, 47, 0.8); border: 1px solid #1c263c; padding: 24px 40px; border-radius: 100px; display: inline-block; box-shadow: 0 20px 40px rgba(0,0,0,0.5); backdrop-filter: blur(10px);">
+          <h2 style="color: #cbd5e1; font-size: 28px; font-weight: 600; line-height: 1.4; margin: 0; font-family: 'JetBrains Mono', monospace;">
+            Não decore. <strong style="color: #fff;">Aprenda no Código.</strong>
+          </h2>
+        </div>
+      </div>
+      
+      <div style="position: absolute; bottom: 40px; right: 52px;">
+        <span class="author">by <strong>Walteann Costa</strong></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 2: INTRODUÇÃO -->
+<div class="slide">
+  <div class="window">
+    <div class="titlebar">
+      <div class="dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div>
+      <span class="slide-badge">2 / 23</span>
+    </div>
+    <div class="content">
+      <p class="subtitle" style="color: #e2e8f0; margin-top: 40px;">A armadilha da teoria</p>
+      
+      <div class="text-block no-border">
+        <p>Muitos devs frontend leem sobre S.O.L.I.D, decoram os termos bonitos para as entrevistas... e no dia a dia continuam criando <strong>God Components</strong> (aqueles componentes gigantes que fazem absolutamente tudo).</p>
+      </div>
+      
+      <div class="text-block no-border">
+        <p>Os princípios não são check-lists de regras engessadas. São a divisa exata entre um código onde você tem <strong style="color: #ff5f57;">medo de alterar</strong> algo e um código escalável e seguro para o futuro.</p>
+      </div>
+
+      <div class="text-block" style="border-left-color: #f1f5f9; margin-top: 20px;">
+        <p>Confira agora <strong>15 cenários dissecados no código</strong>, com os "Erros", os "Acertos" e O Mais Importante: <strong style="color: #32ade6">O Porquê de evitar aquele padrão!</strong></p>
+      </div>
+
+      <div class="footer">
+        <span class="author">by <strong>Walteann Costa</strong></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ─────────────────────────────────────────────── -->
+<!-- S - SRP -->
+<!-- ─────────────────────────────────────────────── -->
+<div class="slide">
+  <div class="window">
+    <div class="titlebar">
+      <div class="dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div>
+      <span class="slide-badge">3 / 23</span>
+    </div>
+    <div class="content">
+      <span class="badge badge-s">S - Single Responsibility Principle</span>
+      <p class="subtitle" style="color: #f1f5f9;">O Princípio da Responsabilidade Única</p>
+      
+      <div class="text-block no-border">
+        <p>A teoria define: <strong class="color-s">"Uma classe deve ter um e apenas um motivo para mudar"</strong>.</p>
+      </div>
+      
+      <div class="text-block border-s">
+        <p>No desenvolvimento Angular, a separação de responsabilidades significa garantir que seus componentes fiquem imunes às regras complexas da malha de dados. O Componente apenas desenha a View (HTML), enquanto os Services lidam com a regra de Negócios pura.</p>
+      </div>
+      
+      <div class="footer">
+        <span class="author">by <strong>Walteann Costa</strong></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- S Ex1 -->
+<div class="slide">
+  <div class="window">
+    <div class="titlebar">
+      <div class="dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div>
+      <span class="slide-badge">4 / 23</span>
+    </div>
+    <div class="content">
+      <p class="subtitle" style="margin-top: 5px; margin-bottom: 15px;"><span class="color-s">SRP</span> - Exemplo 1 💻</p>
+
+      <div class="example-box border-s">
+        <div class="ex-title color-s">Componentes "Mudos" (Dumb Components)</div>
+        <p>O que evitar? Injetar o HTTP direto na View.</p>
+      </div>
+
+      <div class="code-block"><span class="comment">// ❌ ERRADO: O Componente incha se a API mudar!</span>
+<span class="decorator">@Component</span>({...})
+<span class="keyword">export class</span> <span class="class">UsersComponent</span> {
+  users: IUser[] = [];
+  <span class="keyword">constructor</span>(<span class="keyword">private</span> http: <span class="class">HttpClient</span>) {}
+  <span class="decorator">ngOnInit</span>() { <span class="keyword">this</span>.http.get(<span class="string">'/api/users'</span>).subscribe(d => <span class="keyword">this</span>.users = d); }
+}</div>
+
+      <div class="code-block" style="border-left: 4px solid #28c840;"><span class="comment">// ✅ CERTO: O Componente apenas exibe. O Service Trabalha!</span>
+<span class="decorator">@Component</span>({...})
+<span class="keyword">export class</span> <span class="class">UsersComponent</span> {
+  users$ = <span class="keyword">this</span>.userService.getUsers();
+  <span class="keyword">constructor</span>(<span class="keyword">private</span> userService: <span class="class">UserService</span>) {}
+}</div>
+
+      <div class="why-box s">
+        <div class="why-title color-s">💡 O Porquê evitar:</div>
+        <p>Se a API sofre um breaking change, a atualização deve ocorrer em <strong>um único Service isolado</strong>. Sua view jamais deveria tratar erros nativos de infraestrutura do HttpClient ou ficar gastando RAM gerenciando cancelamento de Subscriptions manuais em Componentes Folha.</p>
+      </div>
+
+      <div class="footer" style="margin-top: auto;">
+        <span class="author">by <strong>Walteann Costa</strong></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- S Ex2 -->
+<div class="slide">
+  <div class="window">
+    <div class="titlebar">
+      <div class="dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div>
+      <span class="slide-badge">5 / 23</span>
+    </div>
+    <div class="content">
+      <p class="subtitle" style="margin-top: 5px; margin-bottom: 15px;"><span class="color-s">SRP</span> - Exemplo 2 💻</p>
+
+      <div class="example-box border-s">
+        <div class="ex-title color-s">O Fim dos "God Services"</div>
+        <p>O que evitar? Arquivos que acumulam ações sistêmicas gigantes.</p>
+      </div>
+
+      <div class="code-block"><span class="comment">// ❌ ERRADO: Tudo misturado em um único arquivo caótico injetado em tudo</span>
+<span class="decorator">@Injectable</span>()
+<span class="keyword">export class</span> <span class="class">AppGlobalService</span> {
+  refreshToken() {...}
+  checkoutCart(items) {...}
+  getUserProfile() {...}
+}</div>
+
+      <div class="code-block" style="border-left: 4px solid #28c840;"><span class="comment">// ✅ CERTO: Segregue em arquivos focados e modulares</span>
+<span class="comment">// 📦 auth.service.ts</span>
+<span class="keyword">export class</span> <span class="class">AuthService</span> { refreshToken() {...} }
+
+<span class="comment">// 📦 cart.service.ts</span>
+<span class="keyword">export class</span> <span class="class">CartService</span> { checkout(items) {...} }</div>
+
+      <div class="why-box s">
+        <div class="why-title color-s">💡 O Porquê evitar:</div>
+        <p>Quando seu colega mexer no código do Carrinho, <strong>todos</strong> os componentes (até os da Home) que injetam e importam esse "GodService" revalidarão a injeção dele inutilmente. Isso gera conflitos desnecessários no Git e aumenta o uso de RAM na sessão sem nenhuma utilidade.</p>
+      </div>
+
+      <div class="footer" style="margin-top: auto;">
+        <span class="author">by <strong>Walteann Costa</strong></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- S Ex3 -->
+<div class="slide">
+  <div class="window">
+    <div class="titlebar">
+      <div class="dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div>
+      <span class="slide-badge">6 / 23</span>
+    </div>
+    <div class="content">
+      <p class="subtitle" style="margin-top: 5px; margin-bottom: 15px;"><span class="color-s">SRP</span> - Exemplo 3 💻</p>
+
+      <div class="example-box border-s">
+        <div class="ex-title color-s">A Lógica Pura pertence aos Custom Pipes</div>
+        <p>O que evitar? Popular o Componente View de calculadoras Strings brutas.</p>
+      </div>
+
+      <div class="code-block"><span class="comment">// ❌ ERRADO: O arquivo Typescript sujo cuidando de máscaras visuais!</span>
+<span class="keyword">export class</span> <span class="class">UsersComponent</span> {
+  formatDocumentCpf(val: string) {
+    <span class="keyword">return</span> val.replace(<span class="string">/(\d{3})(\d{3})(\d{3})(\d{2})/</span>, <span class="string">...</span>);
+  }
+}</div>
+
+      <div class="code-block" style="border-left: 4px solid #28c840;"><span class="comment">// ✅ CERTO: Crie Angular Pipes focados unicamente nisto!</span>
+<span class="decorator">@Pipe</span>({ name: <span class="string">'cpf'</span> })
+<span class="keyword">export class</span> <span class="class">CpfPipe</span> <span class="keyword">implements</span> <span class="class">PipeTransform</span> {
+  transform(val: string) { <span class="keyword">return</span> <span class="class">FormaterUtils</span>.cpf(val); }
+}</div>
+
+      <div class="why-box s">
+        <div class="why-title color-s">💡 O Porquê evitar:</div>
+        <p>Anotar a chamada <code>{{ formatarRegraPesada(user.id) }}</code> direto na View força o Change Detector do Angular a executar o método novamente <strong>a cada ciclo de detecção de mudanças</strong>, travando a interface do usuário! Um Custom Pipe puro recalcula o valor estritamente só quando o argumento de entrada sofre mutação.</p>
+      </div>
+
+      <div class="footer" style="margin-top: auto;">
+        <span class="author">by <strong>Walteann Costa</strong></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ─────────────────────────────────────────────── -->
+<!-- O - OCP -->
+<!-- ─────────────────────────────────────────────── -->
+<div class="slide">
+  <div class="window">
+    <div class="titlebar">
+      <div class="dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div>
+      <span class="slide-badge">7 / 23</span>
+    </div>
+    <div class="content">
+      <span class="badge badge-o">O - Open/Closed Principle</span>
+      <p class="subtitle" style="color: #f1f5f9;">O Princípio Aberto/Fechado</p>
+      
+      <div class="text-block no-border">
+        <p>A teoria define: <strong class="color-o">"As entidades devem ser abertas para extensão, mas fechadas para modificação"</strong>.</p>
+      </div>
+      
+      <div class="text-block border-o">
+        <p>Trata-se de arquitetar módulos que permitam <strong class="color-o">extensibilidade funcional</strong> sem termos que invadir o arquivo base do componente (quebrar o status de código fechado dele) apenas para colocar um caminhão de novos IFs lógicos perigosos a cada Variante na Sprint de Layout.</p>
+      </div>
+
+      <div class="footer">
+        <span class="author">by <strong>Walteann Costa</strong></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- O Ex1 -->
+<div class="slide">
+  <div class="window">
+    <div class="titlebar">
+      <div class="dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div>
+      <span class="slide-badge">8 / 23</span>
+    </div>
+    <div class="content">
+      <p class="subtitle" style="margin-top: 5px; margin-bottom: 15px;"><span class="color-o">OCP</span> - Exemplo 1 💻</p>
+
+      <div class="example-box border-o">
+        <div class="ex-title color-o">Content Projection Genérico (ng-content)</div>
+        <p>O que evitar? Quebrar e sujar Cards Genéricos exigindo Inputs Infinitos.</p>
+      </div>
+
+      <div class="code-block"><span class="comment">&lt;!-- ❌ ERRADO: O arquivo base incha a cada nova condicional interna --&gt;</span>
+&lt;<span class="tag">app-modal</span>
+  <span class="decorator">[showDeleteButton]</span>=<span class="string">"true"</span>
+  <span class="decorator">[showWarningMessage]</span>=<span class="string">"false"</span>
+  <span class="decorator">[contentType]</span>=<span class="string">"'admin_settings'"</span>&gt;
+&lt;/<span class="tag">app-modal</span>&gt;</div>
+
+      <div class="code-block" style="border-left: 4px solid #28c840;"><span class="comment">&lt;!-- ✅ CERTO: OCP perfeito! O Modal base atua como Carcaça burrinha --&gt;</span>
+&lt;<span class="tag">app-modal</span>&gt;
+  &lt;<span class="tag">app-modal-header</span>&gt;Configurações&lt;/<span class="tag">app-modal-header</span>&gt;
+  &lt;<span class="tag">app-modal-content</span>&gt;
+    <span class="comment">&lt;!-- Use ng-content! Fatie as Views por fora via projeção pura --&gt;</span>
+    &lt;<span class="tag">admin-settings-tab</span>&gt;&lt;/<span class="tag">admin-settings-tab</span>&gt;
+  &lt;/<span class="tag">app-modal-content</span>&gt;
+&lt;/<span class="tag">app-modal</span>&gt;</div>
+
+      <div class="why-box o">
+        <div class="why-title color-o">💡 O Porquê evitar:</div>
+        <p>Atrelar múltiplos cenários baseados em Inputs IFs engessa o time inteiro. Ao usar <code>ng-content</code>, nós fechamos o Container Base com absoluta imunidade a quebras futuras. Amanhã para adicionar botões animados basta Você acoplar e estender via Tags Externas blindadas sem encostar no arquivo fonte do Modal!</p>
+      </div>
+
+      <div class="footer" style="margin-top: auto;">
+        <span class="author">by <strong>Walteann Costa</strong></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- O Ex2 -->
+<div class="slide">
+  <div class="window">
+    <div class="titlebar">
+      <div class="dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div>
+      <span class="slide-badge">9 / 23</span>
+    </div>
+    <div class="content">
+      <p class="subtitle" style="margin-top: 5px; margin-bottom: 15px;"><span class="color-o">OCP</span> - Exemplo 2 💻</p>
+
+      <div class="example-box border-o">
+        <div class="ex-title color-o">Diretivas vs Switches Engessados</div>
+        <p>O que evitar? Infestar o HTML com lógicas gigantes e fixas acopladas de IF Arrays.</p>
+      </div>
+
+      <div class="code-block"><span class="comment">&lt;!-- ❌ ERRADO: Layout frágil sujo por amarras diretas em View --&gt;</span>
+&lt;<span class="tag">div</span> <span class="decorator">*ngIf</span>=<span class="string">"user.role === 'Admin' || user.role === 'Master'"</span>&gt;
+  &lt;<span class="tag">button</span>&gt;Painel Sigiloso&lt;/<span class="tag">button</span>&gt;
+&lt;/<span class="tag">div</span>&gt;</div>
+
+      <div class="code-block" style="border-left: 4px solid #28c840;"><span class="comment">&lt;!-- ✅ CERTO: Extenda novas Role Rules usando injeção de DIRETIVAS! --&gt;</span>
+&lt;<span class="tag">button</span> <span class="class">*appHasRole</span>=<span class="string">"['Admin', 'Master']"</span>&gt;
+  Painel Sigiloso
+&lt;/<span class="tag">button</span>&gt;</div>
+
+      <div class="why-box o">
+        <div class="why-title color-o">💡 O Porquê evitar:</div>
+        <p>Manter lógica sensível de permissões colada na malha frágil do HTML em cada View resulta em <strong>dívidas técnicas irredutíveis</strong>. Se a regra de acesso mudar ou a matriz de permissões crescer, você ajusta em um único arquivo TypeScript central da Diretiva, eliminando a caça exaustiva em dezenas de templates espalhados.</p>
+      </div>
+
+      <div class="footer" style="margin-top: auto;">
+        <span class="author">by <strong>Walteann Costa</strong></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- O Ex3 -->
+<div class="slide">
+  <div class="window">
+    <div class="titlebar">
+      <div class="dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div>
+      <span class="slide-badge">10 / 23</span>
+    </div>
+    <div class="content">
+      <p class="subtitle" style="margin-top: 5px; margin-bottom: 15px;"><span class="color-o">OCP</span> - Exemplo 3 💻</p>
+
+      <div class="example-box border-o">
+        <div class="ex-title color-o">Os Poderes de Middleware do HttpInterceptor</div>
+        <p>O que evitar? Modificar à mão as instâncias Request Bases de cada Service.</p>
+      </div>
+
+      <div class="code-block"><span class="comment">// ❌ ERRADO: Poluindo todos os Services pra acoplar o Cabeçalho JWT </span>
+getProfile() {
+  <span class="keyword">const</span> h = <span class="keyword">new</span> <span class="class">HttpHeaders</span>({ Authorization: <span class="string">`Bearer <span class="keyword">${tk}</span>`</span> });
+  <span class="keyword">return</span> <span class="keyword">this</span>.http.get(<span class="string">'/api'</span>, { headers: h });
+}</div>
+
+      <div class="code-block" style="border-left: 4px solid #28c840;"><span class="comment">// ✅ CERTO: A regra impera como Plugin passivo. Muro fechado base!</span>
+<span class="decorator">@Injectable</span>()
+<span class="keyword">export class</span> <span class="class">TokenInterceptor</span> <span class="keyword">implements</span> <span class="class">HttpInterceptor</span> {
+  intercept(req: HttpRequest, next: HttpHandler) {
+    <span class="keyword">const</span> clone = req.clone({ setHeaders: { Authorization: <span class="string">`Bearer <span class="keyword">${token}</span>`</span> } });
+    <span class="keyword">return</span> next.handle(clone);
+  }
+}</div>
+
+      <div class="why-box o">
+        <div class="why-title color-o">💡 O Porquê evitar:</div>
+        <p>Numa squad com 120 Services corporativos distintos enviando arquivos com HttpClient base nativos, exigir e obrigar que a base seja furada num Breaking Change gigante de Refatoração em cada Service é um crime funcional! O Interceptor do Angular funciona perfeitamente como Cascata Middleware, acoplável e seguro globalmente sem você editar uma letra dos Services.</p>
+      </div>
+
+      <div class="footer" style="margin-top: auto;">
+        <span class="author">by <strong>Walteann Costa</strong></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ─────────────────────────────────────────────── -->
+<!-- L - LSP -->
+<!-- ─────────────────────────────────────────────── -->
+<div class="slide">
+  <div class="window">
+    <div class="titlebar">
+      <div class="dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div>
+      <span class="slide-badge">11 / 23</span>
+    </div>
+    <div class="content">
+      <span class="badge badge-l">L - Liskov Substitution Principle</span>
+      <p class="subtitle" style="color: #f1f5f9;">Substituição de Liskov</p>
+      
+      <div class="text-block no-border">
+        <p>A teoria define: <strong class="color-l">"Subtipos devem ser perfeitamente substituíveis pelas suas classes-base sem corromper a consistência do sistema."</strong>.</p>
+      </div>
+      
+      <div class="text-block border-l">
+        <p>Se o Serviço Base TS determina nos contratos rigorosos que tem um Output String na linha final, mas seu Componente Substituto "customizado" da squad resolve falhar essa regra de silêncio <strong class="color-l">e mentir o Type</strong> retornando um Number cru onde a regra original era uma String, os Async Pipes e Filtros dos Observables derretem em cascata.</p>
+      </div>
+
+      <div class="footer">
+        <span class="author">by <strong>Walteann Costa</strong></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- L Ex 1 -->
+<div class="slide">
+  <div class="window">
+    <div class="titlebar">
+      <div class="dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div>
+      <span class="slide-badge">12 / 23</span>
+    </div>
+    <div class="content">
+      <p class="subtitle" style="margin-top: 5px; margin-bottom: 15px;"><span class="color-l">LSP</span> - Exemplo 1 💻</p>
+
+      <div class="example-box border-l">
+        <div class="ex-title color-l">Os Mocks que Mentem nos Testes (Unit Testing)</div>
+        <p>O que evitar? Sub-versões de dublês de Mock trapaceando em types forçados.</p>
+      </div>
+
+      <div class="code-block"><span class="comment">// ❌ ERRADO: Retornos imprevisíveis mentindo na herança base</span>
+<span class="keyword">class</span> <span class="class">AuthMockService</span> {
+  <span class="comment">// O Sistema Pai espera um Objeto, e você joga NULL pra pular?</span>
+  getProfile() { 
+    <span class="keyword">return</span> <span class="decorator">null</span>; 
+  } 
+}</div>
+
+      <div class="code-block" style="border-left: 4px solid #28c840;"><span class="comment">// ✅ CERTO: O Dublê cumpre o Polimorfismo sagrado prometido</span>
+<span class="keyword">class</span> <span class="class">AuthMockService</span> <span class="keyword">implements</span> <span class="class">IAuthAPI</span> {
+  getProfile(): <span class="class">Observable</span>&lt;IUser&gt; { 
+    <span class="keyword">return</span> of({ id: 1, name: <span class="string">'Mocado'</span> }); 
+  }
+}</div>
+
+      <div class="why-box l">
+        <div class="why-title color-l">💡 O Porquê evitar:</div>
+        <p>O TypeScript confia plenamente na assinatura do contrato da classe-base. Se o Mock retorna <code>null</code> onde o sistema espera um objeto, qualquer acesso a propriedades desse retorno — como <code>user.name</code> ou <code>user.id</code> — vai lançar um <code>TypeError</code> em runtime, quebrando componentes que dependem do dado corretamente tipado.</p>
+      </div>
+
+      <div class="footer" style="margin-top: auto;">
+        <span class="author">by <strong>Walteann Costa</strong></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- L Ex 2 -->
+<div class="slide">
+  <div class="window">
+    <div class="titlebar">
+      <div class="dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div>
+      <span class="slide-badge">13 / 23</span>
+    </div>
+    <div class="content">
+      <p class="subtitle" style="margin-top: 5px; margin-bottom: 15px;"><span class="color-l">LSP</span> - Exemplo 2 💻</p>
+
+      <div class="example-box border-l">
+        <div class="ex-title color-l">Inputs Omitidos Silenciosamente nas Heranças</div>
+        <p>O que evitar? Perder ou jogar fora premissas em Componentes Extends.</p>
+      </div>
+
+      <div class="code-block"><span class="comment">// ❌ ERRADO: Desacordos Silenciosos corrompem todo o Form Base!</span>
+<span class="keyword">export abstract class</span> <span class="class">BaseButton</span> {
+  <span class="decorator">@Input</span>() isLoading: boolean; <span class="comment">// O pai prometeu Loading!</span>
+}
+
+<span class="keyword">export class</span> <span class="class">SuperButton</span> <span class="keyword">extends</span> <span class="class">BaseButton</span> {
+  <span class="comment">// A view html dele não injeta ou liga pro isLoading.. </span>
+  <span class="comment">// Ele força o Pai a mandar Loading Ativo à toa..</span>
+}</div>
+
+      <div class="code-block" style="border-left: 4px solid #28c840;"><span class="comment">// ✅ CERTO: Subtipos NUNCA perdem as promessas Sagradas de input</span>
+<span class="comment">&lt;!-- A Herança do HTML Subordinado prega uso do Dado Estrito --&gt;</span>
+&lt;<span class="tag">button</span>&gt;
+   &lt;<span class="tag">spinner</span> <span class="decorator">*ngIf</span>=<span class="string">"isLoading"</span>&gt;&lt;/<span class="tag">spinner</span>&gt;
+   Enviar
+&lt;/<span class="tag">button</span>&gt;</div>
+
+      <div class="why-box l">
+        <div class="why-title color-l">💡 O Porquê evitar:</div>
+        <p>Heranças hierárquicas em Componentes Angulares são baseadas de Promessas Absolutas. Se o UI Kit da Empresa decreta que *todo Button* semáforo aceitará ser disabled, o Desenvolvedor do SubComponent Customizado não pode simplesmente "Apagar" do código dele a funcionalidade bloqueadora de inputs. Isso fura segurança do Liskov nativo do app.</p>
+      </div>
+
+      <div class="footer" style="margin-top: auto;">
+        <span class="author">by <strong>Walteann Costa</strong></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- L Ex 3 -->
+<div class="slide">
+  <div class="window">
+    <div class="titlebar">
+      <div class="dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div>
+      <span class="slide-badge">14 / 23</span>
+    </div>
+    <div class="content">
+      <p class="subtitle" style="margin-top: 5px; margin-bottom: 15px;"><span class="color-l">LSP</span> - Exemplo 3 💻</p>
+
+      <div class="example-box border-l">
+        <div class="ex-title color-l">Event Emitters Manipulados Sujos e Dinâmicos</div>
+        <p>O que evitar? A classe Derivada Emitir Formatos estranhos quebrando as Assinaturas Originais.</p>
+      </div>
+
+      <div class="code-block"><span class="comment">// ❌ ERRADO: Você muda os tipos corrompendo a estrutura Pai!</span>
+<span class="comment">// O Base Component Original emitia emitiu o valor Limpo!</span>
+<span class="decorator">@Output</span>() ClickEvt = <span class="keyword">new</span> <span class="class">EventEmitter</span>&lt;string&gt;();
+
+<span class="comment">// O SubComponent decide tacar o Object Browser Full sujo aqui!</span>
+<span class="decorator">@Output</span>() <span class="keyword">override</span> ClickEvt = <span class="keyword">new</span> <span class="class">EventEmitter</span>&lt;any&gt;();</div>
+
+      <div class="code-block" style="border-left: 4px solid #28c840;"><span class="comment">// ✅ CERTO: Mantenha a Consistência Sagrada da String Liskoviana</span>
+<span class="decorator">@Output</span>() <span class="keyword">override</span> ClickEvt = <span class="keyword">new</span> <span class="class">EventEmitter</span>&lt;string&gt;();
+
+<span class="comment">// Emitir Types Estritos Garante o Container Pai Mestre Limpo.</span></div>
+
+      <div class="why-box l">
+        <div class="why-title color-l">💡 O Porquê evitar:</div>
+        <p>Causar crash no Runtime com uma bomba Type "any". Funções mestres conectadas ao seu Output ngClick engasgam completamente pois o programador original usava um método Substring/Replace nativo na recepção do Evento esperando o String Base Prometido. Lançar o payload falso (Ex: O Event pointer do click do DOM puro) detona o Javascript em Produção!</p>
+      </div>
+
+      <div class="footer" style="margin-top: auto;">
+        <span class="author">by <strong>Walteann Costa</strong></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ─────────────────────────────────────────────── -->
+<!-- I - ISP -->
+<!-- ─────────────────────────────────────────────── -->
+<div class="slide">
+  <div class="window">
+    <div class="titlebar">
+      <div class="dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div>
+      <span class="slide-badge">15 / 23</span>
+    </div>
+    <div class="content">
+      <span class="badge badge-i">I - Interface Segregation Principle</span>
+      <p class="subtitle" style="color: #f1f5f9;">A Segregação de Interfaces</p>
+      
+      <div class="text-block no-border">
+        <p>A teoria define: <strong class="color-i">"Clientes não devem depender de lógicas e interfaces gigantes das quais na prática não utilizam."</strong>.</p>
+      </div>
+      
+      <div class="text-block border-i">
+        <p>Pense puramente em <strong>micro-contratos!</strong> Chega de trafegar e vazar chaves de uma Database User completa na RAM apenas porque uma View Burra exigia o simples acesso minúsculo de exibir o campo `AvatarPicUrl` preso lá dentro do buraco.</p>
+      </div>
+
+      <div class="footer">
+        <span class="author">by <strong>Walteann Costa</strong></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- I Ex 1 -->
+<div class="slide">
+  <div class="window">
+    <div class="titlebar">
+      <div class="dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div>
+      <span class="slide-badge">16 / 23</span>
+    </div>
+    <div class="content">
+      <p class="subtitle" style="margin-top: 5px; margin-bottom: 15px;"><span class="color-i">ISP</span> - Exemplo 1 💻</p>
+
+      <div class="example-box border-i">
+        <div class="ex-title color-i">Minimizando Inputs Vazados em Memória do DOM</div>
+        <p>O que evitar? Jogar Componentes inteiros no State sendo que você precisa de Uma String.</p>
+      </div>
+
+      <div class="code-block"><span class="comment">&lt;!-- ❌ ERRADO: Passando Entidade Full com Senhas Inúteis --&gt;</span>
+&lt;<span class="tag">user-avatar</span> <span class="decorator">[data]</span>=<span class="string">"fullUserObj"</span>&gt;&lt;/<span class="tag">user-avatar</span>&gt;
+
+<span class="keyword">export class</span> <span class="class">AvatarComponent</span> {
+  <span class="decorator">@Input</span>() data: <span class="class">IFullUser</span>; <span class="comment">// 50 propriedades à toa! VAZAMENTO!</span>
+}</div>
+
+      <div class="code-block" style="border-left: 4px solid #28c840;"><span class="comment">&lt;!-- ✅ CERTO: A Segregação Clama pela Interface Menor Imutável --&gt;</span>
+&lt;<span class="tag">user-avatar</span> <span class="decorator">[url]</span>=<span class="string">"user.avatarUrl"</span>&gt;&lt;/<span class="tag">user-avatar</span>&gt;
+
+<span class="keyword">export class</span> <span class="class">AvatarComponent</span> {
+  <span class="decorator">@Input</span>() url: string; <span class="comment">// Extremamente Limpo e Testável à vontade</span>
+}</div>
+
+      <div class="why-box i">
+        <div class="why-title color-i">💡 O Porquê evitar:</div>
+        <p>Conhecido também pelos arquitetos como ("Data-Leak" de Scope). Espalhar componentes de interface pesados como Database Rows para trafegar no DOM, causa cópias profundas violentas de megabytes inúteis de Memória RAM na vida do Client-Side e fere brutamente o Isolamento Componentizado Básico de Views.</p>
+      </div>
+
+      <div class="footer" style="margin-top: auto;">
+        <span class="author">by <strong>Walteann Costa</strong></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- I Ex 2 -->
+<div class="slide">
+  <div class="window">
+    <div class="titlebar">
+      <div class="dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div>
+      <span class="slide-badge">17 / 23</span>
+    </div>
+    <div class="content">
+      <p class="subtitle" style="margin-top: 5px; margin-bottom: 15px;"><span class="color-i">ISP</span> - Exemplo 2 💻</p>
+
+      <div class="example-box border-i">
+        <div class="ex-title color-i">Fatiando View Models Usando Utility Pick do TS</div>
+        <p>O que evitar? Puxar o peso de Árvores de Diretório corporativas num Type solto.</p>
+      </div>
+
+      <div class="code-block"><span class="comment">// ❌ ERRADO: Acoplando Interface Raiz em módulo burro periférico</span>
+<span class="keyword">export type</span> <span class="class">CartPayload</span> = <span class="class">IFullDatabaseSystemUser</span>; 
+<span class="keyword">function</span> parsePayment(u: <span class="class">IFullDatabaseSystemUser</span>) {...}</div>
+
+      <div class="code-block" style="border-left: 4px solid #28c840;"><span class="comment">// ✅ CERTO: O Typescript Utility Rules (Pick, Omit) é Rei absoluto</span>
+<span class="keyword">export type</span> <span class="class">CartModel</span> = <span class="class">Pick</span>&lt;IUser, <span class="string">'id'</span> | <span class="string">'email'</span>&gt;;
+
+<span class="comment">// A função garante blindagem com uso focado sem invocar Monstros.</span>
+<span class="keyword">function</span> buildPaymentRules(u: <span class="class">CartModel</span>) { ... }</div>
+
+      <div class="why-box i">
+        <div class="why-title color-i">💡 O Porquê evitar:</div>
+        <p>Importações descontroladas acarretam problemas no Ciclo de Arquivos da sua Arquitetura Angular. O uso Mágico do Typescript Pick/Omit clona os contratos do BackEnd base em Miniaturas Blindadadas estritamente cirúrgicas eliminando a força de Acoplamento do iceberg da dependência Master!</p>
+      </div>
+
+      <div class="footer" style="margin-top: auto;">
+        <span class="author">by <strong>Walteann Costa</strong></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- I Ex 3 -->
+<div class="slide">
+  <div class="window">
+    <div class="titlebar">
+      <div class="dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div>
+      <span class="slide-badge">18 / 23</span>
+    </div>
+    <div class="content">
+      <p class="subtitle" style="margin-top: 5px; margin-bottom: 15px;"><span class="color-i">ISP</span> - Exemplo 3 💻</p>
+
+      <div class="example-box border-i">
+        <div class="ex-title color-i">Sub-contratos para Impedir Quebras em Ações Enormes</div>
+        <p>O que evitar? Você pede para o Service Injetor limpar um Cache, mas Força na Injeção acesso raiz destruidor ao construtor inteiro copiando até os acessos Write/Save e Auth!</p>
+      </div>
+
+      <div class="code-block"><span class="comment">// ❌ ERRADO: Conectando Instâncias Globais pra tarefas minúsculas</span>
+<span class="keyword">class</span> <span class="class">MenuHeaderComponent</span> {
+  <span class="keyword">constructor</span>(<span class="keyword">private</span> s: <span class="class">FullAppWideStorageSystem</span>) {}
+}</div>
+
+      <div class="code-block" style="border-left: 4px solid #28c840;"><span class="comment">// ✅ CERTO: Interfaces Particulares Limitadoras nos Argumentos Injetados</span>
+<span class="keyword">class</span> <span class="class">StorageSys</span> <span class="keyword">implements</span> <span class="class">ICacheClearer</span>, <span class="class">IFileSaver</span> {...}
+
+<span class="keyword">class</span> <span class="class">MenuHeaderComponent</span> {
+  <span class="keyword">constructor</span>(<span class="decorator">@Inject</span>(CACHE) <span class="keyword">private</span> s: <span class="class">ICacheClearer</span>){}
+}</div>
+
+      <div class="why-box i">
+        <div class="why-title color-i">💡 O Porquê evitar:</div>
+        <p>Assine barreiras de Segurança na camada do próprio Injector. Modelando as Classes de Injeção em Sub-Tópicos nós proibiremos eternamente o seu programador Júnior de ativar acidentalmente chamadas arriscadas profundas destrutivas baseadas no Storage Main porque o Token barrou seu Component.</p>
+      </div>
+
+      <div class="footer" style="margin-top: auto;">
+        <span class="author">by <strong>Walteann Costa</strong></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ─────────────────────────────────────────────── -->
+<!-- D - DIP -->
+<!-- ─────────────────────────────────────────────── -->
+<div class="slide">
+  <div class="window">
+    <div class="titlebar">
+      <div class="dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div>
+      <span class="slide-badge">19 / 23</span>
+    </div>
+    <div class="content">
+      <span class="badge badge-d">D - Dependency Inversion Principle</span>
+      <p class="subtitle" style="color: #f1f5f9;">Inversão das Dependências</p>
+      
+      <div class="text-block no-border">
+        <p>A teoria define: <strong class="color-d">"Dependa inteiramente de camadas limitadas por abstrações seguras, não importe pacotes fixos cegamente"</strong>.</p>
+      </div>
+      
+      <div class="text-block border-d">
+        <p>O <code>DI System</code> fantástico do Angular brilha muito aqui. A lógica raiz de um Painel limpo Checkout Front-End <strong class="color-d">nunca importa do NPM</strong> a marca do seu Gateway Atual de Testes (<strong class="color-d">ex: MercadoPago SDK, Stripe Lib Base</strong>). O Token delega na Abstração a inversão limpa completa!</p>
+      </div>
+
+      <div class="footer">
+        <span class="author">by <strong>Walteann Costa</strong></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- D Ex 1 -->
+<div class="slide">
+  <div class="window">
+    <div class="titlebar">
+      <div class="dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div>
+      <span class="slide-badge">20 / 23</span>
+    </div>
+    <div class="content">
+      <p class="subtitle" style="margin-top: 5px; margin-bottom: 15px;"><span class="color-d">DIP</span> - Exemplo 1 💻</p>
+
+      <div class="example-box border-d">
+        <div class="ex-title color-d">Blindagem Inversível: Provider Aliases (useClass)</div>
+        <p>O que evitar? O temível Vendor Lock-in! Importar referências estrábicas Npm nos construtores vitais Centrais.</p>
+      </div>
+
+      <div class="code-block"><span class="comment">// ❌ ERRADO: Acoplamento rígido cravado na parede</span>
+<span class="keyword">import</span> { DataDogSDK } <span class="keyword">from</span> <span class="string">'datadog-wrapper'</span>;
+
+<span class="keyword">export class</span> <span class="class">HomeComp</span> {
+  <span class="keyword">constructor</span>(<span class="keyword">private</span> logger: <span class="class">DataDogSDK</span>) {}
+}</div>
+
+      <div class="code-block" style="border-left: 4px solid #28c840;"><span class="comment">// ✅ CERTO: O Component Base Injeta Abstração Limpa de Domínio.</span>
+<span class="keyword">export class</span> <span class="class">HomeComp</span> {
+  <span class="keyword">constructor</span>(<span class="keyword">private</span> lgr: <span class="class">BaseLogger</span>) {}
+}
+<span class="comment">// 🌎 Modulo Root provê a Magia de inversão do Pacote Alvo em Silêncio:</span>
+providers: [{ provide: <span class="class">BaseLogger</span>, useClass: <span class="class">DataDogSDK</span> }]</div>
+
+      <div class="why-box d">
+        <div class="why-title color-d">💡 O Porquê evitar:</div>
+        <p>O Dogma do Clean-Code impõe que Sua App é sagrada perante o Vendor (O Fornecedor das Libs Externas). Ao se trancar direto no Pacote "Datadog" o tempo todo, migrar sua Engine para Firebase futuramente demorará meses catando os cacos pra varrer cada string import! Delega O Provider central resolver e você será livre.</p>
+      </div>
+
+      <div class="footer" style="margin-top: auto;">
+        <span class="author">by <strong>Walteann Costa</strong></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- D Ex 2 -->
+<div class="slide">
+  <div class="window">
+    <div class="titlebar">
+      <div class="dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div>
+      <span class="slide-badge">21 / 23</span>
+    </div>
+    <div class="content">
+      <p class="subtitle" style="margin-top: 5px; margin-bottom: 15px;"><span class="color-d">DIP</span> - Exemplo 2 💻</p>
+
+      <div class="example-box border-d">
+        <div class="ex-title color-d">Injection Tokens Contra Variáveis Fixas Environment</div>
+        <p>O que evitar? Atropelar as estruturas pedindo Imports literais de configurações soltas locais.</p>
+      </div>
+
+      <div class="code-block"><span class="comment">// ❌ ERRADO: Sujeira Hardcoded que barra e destrói o isolamento Virtual</span>
+<span class="keyword">import</span> { environment } <span class="keyword">from</span> <span class="string">'../../../../envs/environment'</span>;
+<span class="keyword">const</span> urlServer = <span class="class">environment.API_PATH</span>;</div>
+
+      <div class="code-block" style="border-left: 4px solid #28c840;"><span class="comment">// ✅ CERTO: InjectionToken cria as Paredes Imutáveis Vitais do Framework</span>
+<span class="keyword">export const</span> <span class="class">API_URL</span> = <span class="keyword">new</span> <span class="class">InjectionToken</span>&lt;string&gt;(<span class="string">'API'</span>);
+
+<span class="comment">// 🌎 O Componente não esbarra importando Paths e Links Perigosos</span>
+<span class="keyword">constructor</span>(<span class="decorator">@Inject</span>(API_URL) <span class="keyword">private</span> apiUrl: string) {}</div>
+
+      <div class="why-box d">
+        <div class="why-title color-d">💡 O Porquê evitar:</div>
+        <p>Paths de Importação soltos geram dor física em Corporações com Repositórios Distribuídos Gigantes e Front-ends anabolizados pelo Micro-Frontends. Ao providenciar Inversão por Injection Tokens Genéricos o Engine permite virtualizar seus componentes base à quente sem encavalar caminhos de Build-Files.</p>
+      </div>
+
+      <div class="footer" style="margin-top: auto;">
+        <span class="author">by <strong>Walteann Costa</strong></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- D Ex 3 -->
+<div class="slide">
+  <div class="window">
+    <div class="titlebar">
+      <div class="dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div>
+      <span class="slide-badge">22 / 23</span>
+    </div>
+    <div class="content">
+      <p class="subtitle" style="margin-top: 5px; margin-bottom: 15px;"><span class="color-d">DIP</span> - Exemplo 3 💻</p>
+
+      <div class="example-box border-d">
+        <div class="ex-title color-d">Ports & Adapters Architecture Base Providers</div>
+        <p>O que evitar? Subserviência direta entre Regra Custom Mestra do Cart e APIs SDK Pagadoras complexas.</p>
+      </div>
+
+      <div class="code-block"><span class="comment">// ❌ ERRADO: Dependência Caótica para Refatorar Módulos Mães</span>
+<span class="keyword">import</span> { PayPalLibSdk } <span class="keyword">from</span> <span class="string">'paypal-module'</span>;
+<span class="keyword">constructor</span>(<span class="keyword">private</span> infra: <span class="class">PayPalLibSdk</span>) {}</div>
+
+      <div class="code-block" style="border-left: 4px solid #28c840;"><span class="comment">// ✅ CERTO: A Interface Gateway Limitante domina e inverte a Injeção Corrompida!</span>
+<span class="keyword">export interface</span> <span class="class">IPaymentPort</span> { pay(a: number): <span class="class">Observable</span>&lt;boolean&gt;; }
+
+<span class="comment">// A Regra Exige somente acesso as funcoes limitadas, nada das propriedades do SDK Ext!</span>
+<span class="keyword">constructor</span>(<span class="decorator">@Inject</span>(PAYMENT_GW) <span class="keyword">private</span> py: <span class="class">IPaymentPort</span>){}</div>
+
+      <div class="why-box d">
+        <div class="why-title color-d">💡 O Porquê evitar:</div>
+        <p>Garantia Base para Testes Unitários de alta velocidade em CIs Remotos Cloud! Ao puxar um `import` raiz de Lib de terceiros enorme no módulo, levantar o container Angular isolado Mockado pro Karma TestRunner irá engasgar fatalmente quebrando tempo vital tentando imitar a arquitetura do BackEnd Alheio!</p>
+      </div>
+
+      <div class="footer" style="margin-top: auto;">
+        <span class="author">by <strong>Walteann Costa</strong></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- SLIDE 23: CONCLUSÃO -->
+<div class="slide">
+  <div class="window">
+    <div class="titlebar">
+      <div class="dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div>
+      <span class="slide-badge">23 / 23</span>
+    </div>
+    <div class="content" style="display: flex; flex-direction: column;">
+      
+      <div class="text-block no-border" style="margin-top: 40px;">
+        <p>Quando estamos começando, nosso foco é 100% em "fazer funcionar e subir logo para produção". E tudo bem!</p>
+      </div>
+      
+      <div class="text-block no-border" style="border-left-color: #32d74b;">
+        <p>Porém, conforme suas bases crescem, <strong>o diferencial de um Developer Pleno ou Senior</strong> não é "jogar o HTML pra Main". É implementar sólidas defesas limpas em que o seu "eu-do-futuro" sobreviva à manutenção <strong style="color: #32d74b;">sem reescrever pedaços inteiros</strong> de projeto dezenas de vezes.</p>
+      </div>
+      
+      <div class="text-block no-border">
+        <p>O Segredo: <strong style="color: #ffd60a;">Não saia enfiando regras arbitrárias e mágicas de forma cega</strong>. Aplique os fundamentos matemáticos e veja a raiz dos erros sumirem!</p>
+      </div>
+
+      <div class="cta" style="margin-top: 40px;">
+        <p>Gostou das 15 Lendas explicadas pra valer nos 💻 Códigos?</p>
+        <p>Qual Princípio de Arquitetura S.O.L.I.D te dá mais problemas no dia a dia da equipe onde atua?</p>
+        <p style="font-size: 32px; color: #f1f5f9; font-weight: 700; margin-top: 15px;">Manda nos comentários! 👇</p>
+      </div>
+
+      <div class="footer">
+        <span class="author">by <strong>Walteann Costa</strong></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

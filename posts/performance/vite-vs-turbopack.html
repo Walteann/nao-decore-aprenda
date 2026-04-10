@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vite vs Turbopack 2025</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: #0f0f0f;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      font-family: 'Menlo', 'Monaco', 'Courier New', monospace;
+      padding: 40px 20px;
+    }
+
+    .window {
+      width: 100%;
+      max-width: 680px;
+      background: #1e1e1e;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.8);
+      border: 1px solid #333;
+    }
+
+    /* ── Barra de título com as bolinhas ── */
+    .titlebar {
+      background: #2d2d2d;
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border-bottom: 1px solid #3a3a3a;
+    }
+
+    .dot {
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+    }
+
+    .dot-red    { background: #ff5f57; }
+    .dot-yellow { background: #febc2e; }
+    .dot-green  { background: #28c840; }
+
+    .titlebar-label {
+      margin-left: 12px;
+      color: #6b6b6b;
+      font-size: 13px;
+      letter-spacing: 0.3px;
+    }
+
+    /* ── Conteúdo ── */
+    .content {
+      padding: 28px 32px 36px;
+    }
+
+    .headline {
+      color: #e2e2e2;
+      font-size: 15px;
+      font-weight: bold;
+      margin-bottom: 20px;
+      letter-spacing: 0.4px;
+    }
+
+    .headline span {
+      color: #61dafb;
+    }
+
+    /* ── Seção de comparação ── */
+    .section-title {
+      color: #6b6b6b;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      margin-bottom: 10px;
+      margin-top: 22px;
+    }
+
+    .comparison {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .card {
+      background: #252525;
+      border: 1px solid #333;
+      border-radius: 8px;
+      padding: 16px 18px;
+    }
+
+    .card-title {
+      font-size: 13px;
+      font-weight: bold;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card.vite .card-title  { color: #a78bfa; }
+    .card.turbo .card-title { color: #34d399; }
+
+    .badge {
+      font-size: 10px;
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-weight: normal;
+    }
+
+    .card.vite  .badge { background: #2e1f5e; color: #a78bfa; }
+    .card.turbo .badge { background: #0d3d2d; color: #34d399; }
+
+    .item {
+      font-size: 12px;
+      color: #9ca3af;
+      padding: 5px 0;
+      border-bottom: 1px solid #2e2e2e;
+      display: flex;
+      gap: 8px;
+    }
+
+    .item:last-child { border-bottom: none; }
+
+    .item::before {
+      content: '▸';
+      color: #4b5563;
+      flex-shrink: 0;
+    }
+
+    .item .highlight { color: #e2e2e2; }
+
+    /* ── Benchmark ── */
+    .bench {
+      background: #252525;
+      border: 1px solid #333;
+      border-radius: 8px;
+      padding: 16px 18px;
+    }
+
+    .bench-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .bench-row:last-child { margin-bottom: 0; }
+
+    .bench-label {
+      font-size: 12px;
+      width: 90px;
+      flex-shrink: 0;
+    }
+
+    .bench-label.vite-label  { color: #a78bfa; }
+    .bench-label.turbo-label { color: #34d399; }
+
+    .bar-bg {
+      flex: 1;
+      background: #333;
+      border-radius: 4px;
+      height: 8px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 4px;
+    }
+
+    .bar-fill.vite  { width: 35%; background: #a78bfa; }
+    .bar-fill.turbo { width: 85%; background: #34d399; }
+
+    .bench-val {
+      font-size: 12px;
+      color: #6b6b6b;
+      width: 50px;
+      text-align: right;
+    }
+
+    /* ── Conclusão ── */
+    .conclusion {
+      background: #252525;
+      border-left: 3px solid #facc15;
+      border-radius: 0 8px 8px 0;
+      padding: 14px 16px;
+    }
+
+    .conclusion p {
+      font-size: 12px;
+      color: #9ca3af;
+      line-height: 1.7;
+    }
+
+    .conclusion p strong {
+      color: #facc15;
+    }
+
+    /* ── Footer ── */
+    .footer {
+      margin-top: 24px;
+      padding-top: 18px;
+      border-top: 1px solid #2e2e2e;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tag {
+      font-size: 11px;
+      color: #61dafb;
+      background: #0d2233;
+      padding: 3px 9px;
+      border-radius: 4px;
+    }
+
+    .author {
+      font-size: 11px;
+      color: #4b5563;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="window">
+
+    <!-- Barra com as bolinhas do macOS -->
+    <div class="titlebar">
+      <div class="dot dot-red"></div>
+      <div class="dot dot-yellow"></div>
+      <div class="dot dot-green"></div>
+      <span class="titlebar-label">terminal — zsh</span>
+    </div>
+
+    <!-- Conteúdo do post -->
+    <div class="content">
+
+      <p class="headline">
+        <span>Vite</span> vs <span style="color:#34d399">Turbopack</span> em 2025
+        — diferenças que importam na prática
+      </p>
+
+      <!-- Comparação lado a lado -->
+      <p class="section-title">visão geral</p>
+      <div class="comparison">
+
+        <div class="card vite">
+          <div class="card-title">
+            ⚡ Vite 6
+            <span class="badge">stable</span>
+          </div>
+          <div class="item"><span>Motor: <span class="highlight">Rollup + esbuild</span></span></div>
+          <div class="item"><span>Ecossistema: <span class="highlight">agnóstico</span></span></div>
+          <div class="item"><span>Config: <span class="highlight">vite.config.ts</span></span></div>
+          <div class="item"><span>HMR: <span class="highlight">rápido</span></span></div>
+          <div class="item"><span>Uso ideal: <span class="highlight">Vue, React, Svelte</span></span></div>
+        </div>
+
+        <div class="card turbo">
+          <div class="card-title">
+            🚀 Turbopack
+            <span class="badge">stable</span>
+          </div>
+          <div class="item"><span>Motor: <span class="highlight">Rust nativo</span></span></div>
+          <div class="item"><span>Ecossistema: <span class="highlight">Next.js first</span></span></div>
+          <div class="item"><span>Config: <span class="highlight">next.config.ts</span></span></div>
+          <div class="item"><span>HMR: <span class="highlight">muito mais rápido</span></span></div>
+          <div class="item"><span>Uso ideal: <span class="highlight">Next.js 15+</span></span></div>
+        </div>
+
+      </div>
+
+      <!-- Benchmark -->
+      <p class="section-title">cold start — projeto médio (~800 módulos)</p>
+      <div class="bench">
+        <div class="bench-row">
+          <span class="bench-label vite-label">Vite 6</span>
+          <div class="bar-bg"><div class="bar-fill vite"></div></div>
+          <span class="bench-val">~1.2s</span>
+        </div>
+        <div class="bench-row">
+          <span class="bench-label turbo-label">Turbopack</span>
+          <div class="bar-bg"><div class="bar-fill turbo"></div></div>
+          <span class="bench-val">~320ms</span>
+        </div>
+      </div>
+
+      <!-- Conclusão -->
+      <p class="section-title">quando usar cada um</p>
+      <div class="conclusion">
+        <p>
+          Use <strong>Turbopack</strong> se você está no ecossistema Next.js 15+ e quer o melhor cold start possível.<br><br>
+          Use <strong>Vite</strong> para qualquer outro framework — ele continua sendo o bundler mais versátil, com
+          ecossistema de plugins maduro e suporte a Vue, React, Svelte, Lit e afins sem lock-in.
+        </p>
+      </div>
+
+      <!-- Footer -->
+      <div class="footer">
+        <div class="tags">
+          <span class="tag">#frontend</span>
+          <span class="tag">#vite</span>
+          <span class="tag">#nextjs</span>
+          <span class="tag">#webdev</span>
+        </div>
+        <span class="author">linkedin post</span>
+      </div>
+
+    </div>
+  </div>
+
+</body>
+</html>

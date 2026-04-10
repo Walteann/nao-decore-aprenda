@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Micro-frontends</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: #0f0f0f; display: flex; justify-content: center; align-items: center; min-height: 100vh; font-family: 'Menlo','Monaco','Courier New',monospace; padding: 40px 20px; }
+    .window { width: 100%; max-width: 680px; background: #1e1e1e; border-radius: 12px; overflow: hidden; box-shadow: 0 30px 80px rgba(0,0,0,.8); border: 1px solid #333; }
+    .titlebar { background: #2d2d2d; padding: 14px 18px; display: flex; align-items: center; gap: 8px; border-bottom: 1px solid #3a3a3a; }
+    .dot { width: 13px; height: 13px; border-radius: 50%; }
+    .dot-red { background: #ff5f57; } .dot-yellow { background: #febc2e; } .dot-green { background: #28c840; }
+    .titlebar-label { margin-left: 12px; color: #6b6b6b; font-size: 13px; }
+    .content { padding: 28px 32px 36px; }
+    .headline { color: #e2e2e2; font-size: 15px; font-weight: bold; margin-bottom: 20px; }
+    .headline span { color: #f87171; }
+    .section-title { color: #6b6b6b; font-size: 11px; text-transform: uppercase; letter-spacing: 1.2px; margin-bottom: 10px; margin-top: 22px; }
+    .errors { background: #252525; border: 1px solid #333; border-radius: 8px; padding: 16px 18px; }
+    .error { display: flex; gap: 12px; padding: 7px 0; border-bottom: 1px solid #2e2e2e; align-items: flex-start; }
+    .error:last-child { border-bottom: none; }
+    .error-num { background: #f87171; color: #0f0f0f; font-size: 10px; font-weight: bold; width: 20px; height: 20px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px; }
+    .error-content { flex: 1; }
+    .error-title { font-size: 12px; color: #f87171; font-weight: bold; margin-bottom: 3px; }
+    .error-desc { font-size: 11px; color: #9ca3af; line-height: 1.5; }
+    .lesson { background: #0d2a0d; border: 1px solid #1a4a1a; border-radius: 8px; padding: 7px 14px; display: flex; gap: 10px; margin-bottom: 6px; }
+    .lesson:last-child { margin-bottom: 0; }
+    .lesson-icon { font-size: 12px; flex-shrink: 0; }
+    .lesson-text { font-size: 12px; color: #86efac; line-height: 1.5; }
+    .lesson-text strong { color: #34d399; }
+    .when { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .when-card { background: #252525; border: 1px solid #333; border-radius: 8px; padding: 14px 16px; }
+    .when-title { font-size: 12px; font-weight: bold; margin-bottom: 8px; }
+    .when-card.yes .when-title { color: #34d399; }
+    .when-card.no  .when-title { color: #f87171; }
+    .when-item { font-size: 11px; color: #9ca3af; padding: 3px 0; display: flex; gap: 6px; }
+    .conclusion { background: #252525; border-left: 3px solid #f87171; border-radius: 0 8px 8px 0; padding: 14px 16px; }
+    .conclusion p { font-size: 12px; color: #9ca3af; line-height: 1.7; }
+    .conclusion p strong { color: #f87171; }
+    .footer { margin-top: 24px; padding-top: 18px; border-top: 1px solid #2e2e2e; display: flex; justify-content: space-between; align-items: center; }
+    .tags { display: flex; flex-wrap: wrap; gap: 8px; }
+    .tag { font-size: 11px; color: #61dafb; background: #0d2233; padding: 3px 9px; border-radius: 4px; }
+    .author { font-size: 11px; color: #4b5563; }
+    a.back { display: inline-block; margin-bottom: 16px; color: #61dafb; font-size: 12px; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="window">
+    <div class="titlebar">
+      <div class="dot dot-red"></div><div class="dot dot-yellow"></div><div class="dot dot-green"></div>
+      <span class="titlebar-label">terminal — zsh</span>
+    </div>
+    <div class="content">
+      <a class="back" href="../../index.html">← voltar ao índice</a>
+      <p class="headline"><span>Micro-frontends</span> — os erros que cometi e o que aprendi</p>
+
+      <p class="section-title">os erros clássicos</p>
+      <div class="errors">
+        <div class="error">
+          <div class="error-num">1</div>
+          <div class="error-content">
+            <div class="error-title">Dividir cedo demais</div>
+            <div class="error-desc">Criamos 6 micro-apps antes de ter escala real. A complexidade operacional triplicou sem ganho proporcional.</div>
+          </div>
+        </div>
+        <div class="error">
+          <div class="error-num">2</div>
+          <div class="error-content">
+            <div class="error-title">Estado compartilhado via window</div>
+            <div class="error-desc">Usamos variáveis globais para comunicação entre apps. Virou caos quando dois times tocaram na mesma chave.</div>
+          </div>
+        </div>
+        <div class="error">
+          <div class="error-num">3</div>
+          <div class="error-content">
+            <div class="error-title">Duplicar dependências</div>
+            <div class="error-desc">Cada micro-app carregava seu próprio React. O usuário baixava React 3 vezes.</div>
+          </div>
+        </div>
+        <div class="error">
+          <div class="error-num">4</div>
+          <div class="error-content">
+            <div class="error-title">Ignorar a DX dos times</div>
+            <div class="error-desc">Rodar 5 apps localmente ao mesmo tempo era um pesadelo. Ninguém desenvolvia com o contexto completo.</div>
+          </div>
+        </div>
+      </div>
+
+      <p class="section-title">o que funcionou</p>
+      <div class="lesson"><span class="lesson-icon">✅</span><span class="lesson-text"><strong>Module Federation (Webpack 5):</strong> compartilhar React/libs entre apps sem duplicar no bundle</span></div>
+      <div class="lesson"><span class="lesson-icon">✅</span><span class="lesson-text"><strong>CustomEvents para comunicação:</strong> desacoplado, sem estado global exposto</span></div>
+      <div class="lesson"><span class="lesson-icon">✅</span><span class="lesson-text"><strong>Design System compartilhado:</strong> evita que cada time reinvente os componentes base</span></div>
+
+      <p class="section-title">quando realmente faz sentido</p>
+      <div class="when">
+        <div class="when-card yes">
+          <div class="when-title">✅ usar</div>
+          <div class="when-item">Times grandes e autônomos</div>
+          <div class="when-item">Domínios de negócio claros</div>
+          <div class="when-item">Deploy independente necessário</div>
+          <div class="when-item">Escala de produto real</div>
+        </div>
+        <div class="when-card no">
+          <div class="when-title">❌ evitar</div>
+          <div class="when-item">Times pequenos (&lt; 10 devs)</div>
+          <div class="when-item">Produto novo / early stage</div>
+          <div class="when-item">Domínios fortemente acoplados</div>
+          <div class="when-item">Sem infra DevOps madura</div>
+        </div>
+      </div>
+
+      <p class="section-title">conclusão</p>
+      <div class="conclusion">
+        <p>Micro-frontends resolvem <strong>um problema organizacional</strong>, não técnico. Se seu time não sofre com acoplamento de deploy ou ownership de domínio, a complexidade que eles trazem não se justifica.</p>
+      </div>
+
+      <div class="footer">
+        <div class="tags"><span class="tag">#microfrontend</span><span class="tag">#arquitetura</span><span class="tag">#frontend</span></div>
+        <span class="author">linkedin post</span>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

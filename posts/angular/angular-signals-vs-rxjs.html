@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Signals vs RxJS</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: #0f0f0f; display: flex; justify-content: center; align-items: center; min-height: 100vh; font-family: 'Menlo','Monaco','Courier New',monospace; padding: 40px 20px; }
+    .window { width: 100%; max-width: 680px; background: #1e1e1e; border-radius: 12px; overflow: hidden; box-shadow: 0 30px 80px rgba(0,0,0,.8); border: 1px solid #333; }
+    .titlebar { background: #2d2d2d; padding: 14px 18px; display: flex; align-items: center; gap: 8px; border-bottom: 1px solid #3a3a3a; }
+    .dot { width: 13px; height: 13px; border-radius: 50%; }
+    .dot-red { background: #ff5f57; } .dot-yellow { background: #febc2e; } .dot-green { background: #28c840; }
+    .titlebar-label { margin-left: 12px; color: #6b6b6b; font-size: 13px; }
+    .content { padding: 28px 32px 36px; }
+    .headline { color: #e2e2e2; font-size: 15px; font-weight: bold; margin-bottom: 6px; }
+    .headline span.ng { color: #dd0031; }
+    .headline span.rx { color: #b7178c; }
+    .headline span.sig { color: #facc15; }
+    .subtitle { font-size: 12px; color: #6b6b6b; margin-bottom: 20px; }
+    .section-title { color: #6b6b6b; font-size: 11px; text-transform: uppercase; letter-spacing: 1.2px; margin-bottom: 10px; margin-top: 22px; }
+    .comparison { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .comp { background: #252525; border: 1px solid #333; border-radius: 8px; padding: 14px 16px; }
+    .comp-title { font-size: 12px; font-weight: bold; margin-bottom: 10px; }
+    .comp.sig .comp-title { color: #facc15; }
+    .comp.rx  .comp-title { color: #b7178c; }
+    pre { font-size: 11px; line-height: 1.6; color: #e2e2e2; white-space: pre-wrap; background: #0d1117; border-radius: 6px; padding: 10px 12px; }
+    .kw { color: #ff7b72; } .fn { color: #d2a8ff; } .str { color: #a5d6ff; } .cm { color: #8b949e; } .dec { color: #79c0ff; }
+    .table { background: #252525; border: 1px solid #333; border-radius: 8px; overflow: hidden; }
+    .table-row { display: grid; grid-template-columns: 1.6fr 1fr 1fr; padding: 9px 14px; border-bottom: 1px solid #2e2e2e; font-size: 11px; align-items: center; }
+    .table-row:last-child { border-bottom: none; }
+    .table-row.header { background: #1e1e1e; color: #6b6b6b; font-size: 10px; text-transform: uppercase; }
+    .feat { color: #9ca3af; }
+    .good { color: #34d399; }
+    .mid  { color: #facc15; }
+    .bad  { color: #f87171; }
+    .conclusion { background: #252525; border-left: 3px solid #dd0031; border-radius: 0 8px 8px 0; padding: 14px 16px; }
+    .conclusion p { font-size: 12px; color: #9ca3af; line-height: 1.7; }
+    .conclusion p strong { color: #facc15; }
+    .footer { margin-top: 24px; padding-top: 18px; border-top: 1px solid #2e2e2e; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+    .tags { display: flex; flex-wrap: wrap; gap: 8px; }
+    .tag { font-size: 11px; color: #61dafb; background: #0d2233; padding: 3px 9px; border-radius: 4px; }
+    .author { font-size: 11px; color: #4b5563; }
+    a.back { display: inline-block; margin-bottom: 16px; color: #61dafb; font-size: 12px; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="window">
+    <div class="titlebar">
+      <div class="dot dot-red"></div><div class="dot dot-yellow"></div><div class="dot dot-green"></div>
+      <span class="titlebar-label">terminal — zsh</span>
+    </div>
+    <div class="content">
+      <a class="back" href="../../index.html">← voltar ao índice Angular</a>
+      <p class="headline"><span class="sig">Signals</span> vs <span class="rx">RxJS</span> no <span class="ng">Angular</span></p>
+      <p class="subtitle">quando usar cada um em 2025</p>
+
+      <p class="section-title">signals — estado local e derivado</p>
+      <div class="comparison">
+        <div class="comp sig">
+          <div class="comp-title">⚡ Signal</div>
+          <pre><span class="dec">@Component</span>({ ... })
+<span class="kw">export class</span> <span class="fn">CounterComponent</span> {
+  count = <span class="fn">signal</span>(<span class="str">0</span>)
+  doubled = <span class="fn">computed</span>(
+    () => <span class="kw">this</span>.count() * <span class="str">2</span>
+  )
+
+  <span class="fn">increment</span>() {
+    <span class="kw">this</span>.count.<span class="fn">update</span>(c => c + <span class="str">1</span>)
+  }
+}</pre>
+        </div>
+        <div class="comp rx">
+          <div class="comp-title">〜 RxJS</div>
+          <pre><span class="dec">@Component</span>({ ... })
+<span class="kw">export class</span> <span class="fn">CounterComponent</span> {
+  count$ = <span class="kw">new</span> <span class="fn">BehaviorSubject</span>(<span class="str">0</span>)
+  doubled$ = <span class="kw">this</span>.count$.<span class="fn">pipe</span>(
+    <span class="fn">map</span>(c => c * <span class="str">2</span>)
+  )
+
+  <span class="fn">increment</span>() {
+    <span class="kw">this</span>.count$.<span class="fn">next</span>(
+      <span class="kw">this</span>.count$.value + <span class="str">1</span>
+    )
+  }
+}</pre>
+        </div>
+      </div>
+
+      <p class="section-title">quando usar cada um</p>
+      <div class="table">
+        <div class="table-row header"><span>cenário</span><span>Signal</span><span>RxJS</span></div>
+        <div class="table-row"><span class="feat">Estado local do componente</span><span class="good">✓ ideal</span><span class="bad">✗ verboso</span></div>
+        <div class="table-row"><span class="feat">Valores derivados / computed</span><span class="good">✓ ideal</span><span class="mid">〜 pipe/map</span></div>
+        <div class="table-row"><span class="feat">Eventos de UI (cliques)</span><span class="mid">〜 ok</span><span class="good">✓ ideal</span></div>
+        <div class="table-row"><span class="feat">HTTP / chamadas async</span><span class="bad">✗ não</span><span class="good">✓ ideal</span></div>
+        <div class="table-row"><span class="feat">WebSocket / streams</span><span class="bad">✗ não</span><span class="good">✓ ideal</span></div>
+        <div class="table-row"><span class="feat">Combinar múltiplos fluxos</span><span class="bad">✗ não</span><span class="good">✓ ideal</span></div>
+        <div class="table-row"><span class="feat">Binding no template</span><span class="good">✓ simples</span><span class="mid">〜 async pipe</span></div>
+      </div>
+
+      <p class="section-title">usando os dois juntos — toSignal()</p>
+      <pre><span class="kw">import</span> { toSignal } <span class="kw">from</span> <span class="str">'@angular/core/rxjs-interop'</span>
+
+<span class="dec">@Component</span>({ ... })
+<span class="kw">export class</span> <span class="fn">ProductsComponent</span> {
+  <span class="cm">// HTTP continua sendo RxJS</span>
+  private products$ = <span class="kw">this</span>.http.<span class="fn">get</span>&lt;Product[]&gt;(<span class="str">'/api/products'</span>)
+
+  <span class="cm">// mas o template lê como Signal — sem async pipe</span>
+  products = <span class="fn">toSignal</span>(<span class="kw">this</span>.products$, { initialValue: [] })
+}</pre>
+
+      <p class="section-title">conclusão</p>
+      <div class="conclusion">
+        <p><strong>Signals para estado</strong> (o quê você tem). <strong>RxJS para eventos</strong> (o que acontece ao longo do tempo). A boa notícia: <strong>toSignal()</strong> e <strong>toObservable()</strong> conectam os dois mundos sem fricção.</p>
+      </div>
+
+      <div class="footer">
+        <div class="tags"><span class="tag">#angular</span><span class="tag">#signals</span><span class="tag">#rxjs</span><span class="tag">#frontend</span></div>
+        <span class="author">linkedin post</span>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Core Web Vitals na prática</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: #0f0f0f; display: flex; justify-content: center; align-items: center; min-height: 100vh; font-family: 'Menlo', 'Monaco', 'Courier New', monospace; padding: 40px 20px; }
+    .window { width: 100%; max-width: 680px; background: #1e1e1e; border-radius: 12px; overflow: hidden; box-shadow: 0 30px 80px rgba(0,0,0,.8); border: 1px solid #333; }
+    .titlebar { background: #2d2d2d; padding: 14px 18px; display: flex; align-items: center; gap: 8px; border-bottom: 1px solid #3a3a3a; }
+    .dot { width: 13px; height: 13px; border-radius: 50%; }
+    .dot-red { background: #ff5f57; } .dot-yellow { background: #febc2e; } .dot-green { background: #28c840; }
+    .titlebar-label { margin-left: 12px; color: #6b6b6b; font-size: 13px; }
+    .content { padding: 28px 32px 36px; }
+    .headline { color: #e2e2e2; font-size: 15px; font-weight: bold; margin-bottom: 20px; }
+    .headline span { color: #61dafb; }
+    .section-title { color: #6b6b6b; font-size: 11px; text-transform: uppercase; letter-spacing: 1.2px; margin-bottom: 10px; margin-top: 22px; }
+    .metrics { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+    .metric { background: #252525; border: 1px solid #333; border-radius: 8px; padding: 14px; }
+    .metric-name { font-size: 13px; font-weight: bold; margin-bottom: 6px; }
+    .metric-desc { font-size: 11px; color: #9ca3af; line-height: 1.6; margin-bottom: 10px; }
+    .metric-bar { height: 6px; border-radius: 3px; margin-bottom: 6px; }
+    .metric-labels { display: flex; justify-content: space-between; font-size: 10px; color: #6b6b6b; }
+    .lcp .metric-name { color: #34d399; } .lcp .metric-bar { background: linear-gradient(to right, #34d399 40%, #facc15 30%, #f87171 30%); }
+    .inp .metric-name { color: #a78bfa; } .inp .metric-bar { background: linear-gradient(to right, #a78bfa 50%, #facc15 25%, #f87171 25%); }
+    .cls .metric-name { color: #fb923c; } .cls .metric-bar { background: linear-gradient(to right, #fb923c 40%, #facc15 30%, #f87171 30%); }
+    .tips { background: #252525; border: 1px solid #333; border-radius: 8px; padding: 16px 18px; }
+    .tip { font-size: 12px; color: #9ca3af; padding: 6px 0; border-bottom: 1px solid #2e2e2e; display: flex; gap: 10px; line-height: 1.6; }
+    .tip:last-child { border-bottom: none; }
+    .tip-icon { flex-shrink: 0; }
+    .tip strong { color: #e2e2e2; }
+    .conclusion { background: #252525; border-left: 3px solid #34d399; border-radius: 0 8px 8px 0; padding: 14px 16px; margin-top: 10px; }
+    .conclusion p { font-size: 12px; color: #9ca3af; line-height: 1.7; }
+    .conclusion p strong { color: #34d399; }
+    .footer { margin-top: 24px; padding-top: 18px; border-top: 1px solid #2e2e2e; display: flex; justify-content: space-between; align-items: center; }
+    .tags { display: flex; flex-wrap: wrap; gap: 8px; }
+    .tag { font-size: 11px; color: #61dafb; background: #0d2233; padding: 3px 9px; border-radius: 4px; }
+    .author { font-size: 11px; color: #4b5563; }
+    a.back { display: inline-block; margin-bottom: 16px; color: #61dafb; font-size: 12px; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="window">
+    <div class="titlebar">
+      <div class="dot dot-red"></div><div class="dot dot-yellow"></div><div class="dot dot-green"></div>
+      <span class="titlebar-label">terminal — zsh</span>
+    </div>
+    <div class="content">
+      <a class="back" href="../../index.html">← voltar ao índice</a>
+      <p class="headline"><span>Core Web Vitals</span> na prática — o que realmente impacta seu score</p>
+
+      <p class="section-title">as 3 métricas que o Google mede</p>
+      <div class="metrics">
+        <div class="metric lcp">
+          <div class="metric-name">LCP</div>
+          <div class="metric-desc">Largest Contentful Paint — tempo até o maior elemento visível renderizar</div>
+          <div class="metric-bar"></div>
+          <div class="metric-labels"><span>bom &lt;2.5s</span><span>ruim &gt;4s</span></div>
+        </div>
+        <div class="metric inp">
+          <div class="metric-name">INP</div>
+          <div class="metric-desc">Interaction to Next Paint — substituiu o FID. Mede responsividade a cliques</div>
+          <div class="metric-bar"></div>
+          <div class="metric-labels"><span>bom &lt;200ms</span><span>ruim &gt;500ms</span></div>
+        </div>
+        <div class="metric cls">
+          <div class="metric-name">CLS</div>
+          <div class="metric-desc">Cumulative Layout Shift — mede quanto o layout "pula" durante o carregamento</div>
+          <div class="metric-bar"></div>
+          <div class="metric-labels"><span>bom &lt;0.1</span><span>ruim &gt;0.25</span></div>
+        </div>
+      </div>
+
+      <p class="section-title">o que realmente move a agulha</p>
+      <div class="tips">
+        <div class="tip"><span class="tip-icon">🖼️</span><span><strong>LCP:</strong> preload da imagem hero, evitar lazy load no above-the-fold, usar CDN com cache agressivo</span></div>
+        <div class="tip"><span class="tip-icon">👆</span><span><strong>INP:</strong> quebrar tasks longas com <strong>scheduler.yield()</strong>, evitar trabalho pesado no main thread durante interações</span></div>
+        <div class="tip"><span class="tip-icon">📐</span><span><strong>CLS:</strong> sempre definir <strong>width/height</strong> em imagens e iframes, reservar espaço para banners e fontes</span></div>
+        <div class="tip"><span class="tip-icon">🔠</span><span><strong>Bônus:</strong> <strong>font-display: optional</strong> elimina CLS de fontes sem custo visual perceptível</span></div>
+      </div>
+
+      <p class="section-title">conclusão</p>
+      <div class="conclusion">
+        <p>Core Web Vitals afetam diretamente o ranking no Google. <strong>LCP ruim</strong> geralmente é problema de servidor ou recurso bloqueante. <strong>INP ruim</strong> é JS demais no main thread. <strong>CLS</strong> é quase sempre falta de dimensões declaradas. Meça com PageSpeed Insights + Chrome DevTools → Performance panel.</p>
+      </div>
+
+      <div class="footer">
+        <div class="tags"><span class="tag">#frontend</span><span class="tag">#performance</span><span class="tag">#webvitals</span><span class="tag">#seo</span></div>
+        <span class="author">linkedin post</span>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

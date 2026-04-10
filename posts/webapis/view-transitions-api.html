@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>View Transitions API</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: #0f0f0f; display: flex; justify-content: center; align-items: center; min-height: 100vh; font-family: 'Menlo','Monaco','Courier New',monospace; padding: 40px 20px; }
+    .window { width: 100%; max-width: 680px; background: #1e1e1e; border-radius: 12px; overflow: hidden; box-shadow: 0 30px 80px rgba(0,0,0,.8); border: 1px solid #333; }
+    .titlebar { background: #2d2d2d; padding: 14px 18px; display: flex; align-items: center; gap: 8px; border-bottom: 1px solid #3a3a3a; }
+    .dot { width: 13px; height: 13px; border-radius: 50%; }
+    .dot-red { background: #ff5f57; } .dot-yellow { background: #febc2e; } .dot-green { background: #28c840; }
+    .titlebar-label { margin-left: 12px; color: #6b6b6b; font-size: 13px; }
+    .content { padding: 28px 32px 36px; }
+    .headline { color: #e2e2e2; font-size: 15px; font-weight: bold; margin-bottom: 20px; }
+    .headline span { color: #a78bfa; }
+    .section-title { color: #6b6b6b; font-size: 11px; text-transform: uppercase; letter-spacing: 1.2px; margin-bottom: 10px; margin-top: 22px; }
+    .code-block { background: #0d1117; border: 1px solid #30363d; border-radius: 8px; padding: 14px 18px; }
+    .code-label { font-size: 10px; color: #6b6b6b; margin-bottom: 8px; text-transform: uppercase; }
+    pre { font-size: 11px; line-height: 1.6; color: #e2e2e2; white-space: pre-wrap; }
+    .kw { color: #ff7b72; } .fn { color: #d2a8ff; } .str { color: #a5d6ff; } .cm { color: #8b949e; }
+    .at { color: #ff7b72; } .prop { color: #79c0ff; } .val { color: #a5d6ff; } .sel { color: #d2a8ff; }
+    .usecases { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .uc { background: #252525; border: 1px solid #333; border-radius: 8px; padding: 12px 14px; }
+    .uc-title { font-size: 12px; font-weight: bold; color: #a78bfa; margin-bottom: 6px; }
+    .uc-desc { font-size: 11px; color: #9ca3af; line-height: 1.5; }
+    .support { background: #252525; border: 1px solid #333; border-radius: 8px; padding: 12px 16px; }
+    .support-row { display: flex; justify-content: space-between; padding: 5px 0; border-bottom: 1px solid #2e2e2e; font-size: 12px; }
+    .support-row:last-child { border-bottom: none; }
+    .browser { color: #9ca3af; }
+    .status-ok { color: #34d399; }
+    .status-no { color: #f87171; }
+    .status-partial { color: #facc15; }
+    .conclusion { background: #252525; border-left: 3px solid #a78bfa; border-radius: 0 8px 8px 0; padding: 14px 16px; }
+    .conclusion p { font-size: 12px; color: #9ca3af; line-height: 1.7; }
+    .conclusion p strong { color: #a78bfa; }
+    .footer { margin-top: 24px; padding-top: 18px; border-top: 1px solid #2e2e2e; display: flex; justify-content: space-between; align-items: center; }
+    .tags { display: flex; flex-wrap: wrap; gap: 8px; }
+    .tag { font-size: 11px; color: #61dafb; background: #0d2233; padding: 3px 9px; border-radius: 4px; }
+    .author { font-size: 11px; color: #4b5563; }
+    a.back { display: inline-block; margin-bottom: 16px; color: #61dafb; font-size: 12px; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="window">
+    <div class="titlebar">
+      <div class="dot dot-red"></div><div class="dot dot-yellow"></div><div class="dot dot-green"></div>
+      <span class="titlebar-label">terminal — zsh</span>
+    </div>
+    <div class="content">
+      <a class="back" href="../../index.html">← voltar ao índice</a>
+      <p class="headline"><span>View Transitions API</span> — animações entre páginas nativas</p>
+
+      <p class="section-title">MPA — transições sem JS de animação</p>
+      <div class="code-block">
+        <div class="code-label">style.css — basta isso</div>
+        <pre><span class="at">@view-transition</span> {
+  navigation: <span class="val">auto</span>;
+}
+<span class="cm">/* pronto — cross-fade entre páginas grátis */</span>
+
+<span class="cm">/* customizar a animação */</span>
+<span class="sel">::view-transition-old(root)</span> {
+  <span class="prop">animation</span>: <span class="val">slide-out 0.3s ease</span>;
+}
+<span class="sel">::view-transition-new(root)</span> {
+  <span class="prop">animation</span>: <span class="val">slide-in 0.3s ease</span>;
+}</pre>
+      </div>
+
+      <p class="section-title">SPA — transições entre rotas</p>
+      <div class="code-block">
+        <div class="code-label">router.ts</div>
+        <pre><span class="cm">// envolver a mudança de estado na API</span>
+<span class="kw">async function</span> <span class="fn">navigate</span>(url: string) {
+  <span class="kw">if</span> (!document.startViewTransition) {
+    <span class="kw">return</span> <span class="fn">updateDOM</span>(url)  <span class="cm">// fallback</span>
+  }
+
+  document.<span class="fn">startViewTransition</span>(<span class="kw">async</span> () => {
+    <span class="kw">await</span> <span class="fn">updateDOM</span>(url)
+  })
+}</pre>
+      </div>
+
+      <p class="section-title">hero transitions — elemento compartilhado</p>
+      <div class="code-block">
+        <div class="code-label">shared-element.css</div>
+        <pre><span class="cm">/* nomear o elemento em ambas as páginas */</span>
+<span class="sel">.product-image</span> {
+  <span class="prop">view-transition-name</span>: <span class="val">product-hero</span>;
+}
+<span class="cm">/* o browser anima automaticamente entre as duas posições */</span></pre>
+      </div>
+
+      <p class="section-title">suporte atual</p>
+      <div class="support">
+        <div class="support-row"><span class="browser">Chrome / Edge</span><span class="status-ok">✓ suporte completo</span></div>
+        <div class="support-row"><span class="browser">Safari 18+</span><span class="status-ok">✓ suporte completo</span></div>
+        <div class="support-row"><span class="browser">Firefox</span><span class="status-partial">⚠ em desenvolvimento</span></div>
+      </div>
+
+      <p class="section-title">conclusão</p>
+      <div class="conclusion">
+        <p>View Transitions API entrega animações de nível de aplicativo nativa com <strong>pouquíssimo código</strong>. O fallback é trivial (sem a API, só não anima). Já vale usar com suporte progressivo.</p>
+      </div>
+
+      <div class="footer">
+        <div class="tags"><span class="tag">#css</span><span class="tag">#frontend</span><span class="tag">#animacao</span><span class="tag">#webdev</span></div>
+        <span class="author">linkedin post</span>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

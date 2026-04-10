@@ -1,0 +1,27 @@
+User-agent: *
+
+# Página principal — indexar
+Allow: /index.html
+
+# Posts publicados — indexar
+Allow: /posts/angular/solid-angular.html
+Allow: /posts/angular/angular-trackby.html
+Allow: /posts/architecture/clean-code.html
+
+# Viewer e posts não publicados — não indexar
+Disallow: /viewer.html
+Disallow: /posts/angular/angular-onpush.html
+Disallow: /posts/angular/angular-defer.html
+Disallow: /posts/angular/angular-signals-vs-rxjs.html
+Disallow: /posts/javascript/
+Disallow: /posts/css/
+Disallow: /posts/react/
+Disallow: /posts/performance/
+Disallow: /posts/architecture/islands-architecture.html
+Disallow: /posts/architecture/micro-frontends.html
+Disallow: /posts/architecture/design-system.html
+Disallow: /posts/a11y/
+Disallow: /posts/tools/
+Disallow: /posts/webapis/
+
+Sitemap: https://SEU-DOMINIO.com/sitemap.xml

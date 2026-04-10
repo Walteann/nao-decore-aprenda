@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Novidades do JS</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: #0f0f0f; display: flex; justify-content: center; align-items: center; min-height: 100vh; font-family: 'Menlo','Monaco','Courier New',monospace; padding: 40px 20px; }
+    .window { width: 100%; max-width: 680px; background: #1e1e1e; border-radius: 12px; overflow: hidden; box-shadow: 0 30px 80px rgba(0,0,0,.8); border: 1px solid #333; }
+    .titlebar { background: #2d2d2d; padding: 14px 18px; display: flex; align-items: center; gap: 8px; border-bottom: 1px solid #3a3a3a; }
+    .dot { width: 13px; height: 13px; border-radius: 50%; }
+    .dot-red { background: #ff5f57; } .dot-yellow { background: #febc2e; } .dot-green { background: #28c840; }
+    .titlebar-label { margin-left: 12px; color: #6b6b6b; font-size: 13px; }
+    .content { padding: 28px 32px 36px; }
+    .headline { color: #e2e2e2; font-size: 15px; font-weight: bold; margin-bottom: 20px; }
+    .headline span { color: #facc15; }
+    .section-title { color: #6b6b6b; font-size: 11px; text-transform: uppercase; letter-spacing: 1.2px; margin-bottom: 10px; margin-top: 22px; }
+    .feature { background: #252525; border: 1px solid #333; border-radius: 8px; padding: 14px 18px; margin-bottom: 10px; }
+    .feature-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .feature-name { font-size: 12px; font-weight: bold; color: #facc15; }
+    .badge { font-size: 10px; padding: 2px 8px; border-radius: 4px; background: #1a2a0a; color: #86efac; border: 1px solid #166534; }
+    .feature-desc { font-size: 11px; color: #9ca3af; line-height: 1.6; margin-bottom: 8px; }
+    pre { font-size: 11px; line-height: 1.6; color: #e2e2e2; white-space: pre-wrap; background: #0d1117; border-radius: 6px; padding: 10px 12px; }
+    .kw { color: #ff7b72; } .fn { color: #d2a8ff; } .str { color: #a5d6ff; } .cm { color: #8b949e; } .num { color: #79c0ff; }
+    .conclusion { background: #252525; border-left: 3px solid #facc15; border-radius: 0 8px 8px 0; padding: 14px 16px; }
+    .conclusion p { font-size: 12px; color: #9ca3af; line-height: 1.7; }
+    .conclusion p strong { color: #facc15; }
+    .footer { margin-top: 24px; padding-top: 18px; border-top: 1px solid #2e2e2e; display: flex; justify-content: space-between; align-items: center; }
+    .tags { display: flex; flex-wrap: wrap; gap: 8px; }
+    .tag { font-size: 11px; color: #61dafb; background: #0d2233; padding: 3px 9px; border-radius: 4px; }
+    .author { font-size: 11px; color: #4b5563; }
+    a.back { display: inline-block; margin-bottom: 16px; color: #61dafb; font-size: 12px; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="window">
+    <div class="titlebar">
+      <div class="dot dot-red"></div><div class="dot dot-yellow"></div><div class="dot dot-green"></div>
+      <span class="titlebar-label">terminal — zsh</span>
+    </div>
+    <div class="content">
+      <a class="back" href="../../index.html">← voltar ao índice</a>
+      <p class="headline">O que mudou no <span>JavaScript</span> que você pode ter perdido</p>
+
+      <p class="section-title">features recentes que já são baseline</p>
+
+      <div class="feature">
+        <div class="feature-header"><span class="feature-name">Array.at() / String.at()</span><span class="badge">ES2022</span></div>
+        <div class="feature-desc">Acesso por índice negativo — sem mais .length - 1</div>
+        <pre><span class="kw">const</span> last = arr.<span class="fn">at</span>(-<span class="num">1</span>)   <span class="cm">// antes: arr[arr.length - 1]</span>
+<span class="kw">const</span> prev = arr.<span class="fn">at</span>(-<span class="num">2</span>)</pre>
+      </div>
+
+      <div class="feature">
+        <div class="feature-header"><span class="feature-name">Object.hasOwn()</span><span class="badge">ES2022</span></div>
+        <div class="feature-desc">Substitui o verboso Object.prototype.hasOwnProperty.call()</div>
+        <pre><span class="cm">// antes</span>
+Object.prototype.hasOwnProperty.<span class="fn">call</span>(obj, <span class="str">'key'</span>)
+<span class="cm">// agora</span>
+Object.<span class="fn">hasOwn</span>(obj, <span class="str">'key'</span>)</pre>
+      </div>
+
+      <div class="feature">
+        <div class="feature-header"><span class="feature-name">Array.toSorted() / toReversed()</span><span class="badge">ES2023</span></div>
+        <div class="feature-desc">Versões imutáveis de sort() e reverse() — não mutam o array original</div>
+        <pre><span class="kw">const</span> sorted  = arr.<span class="fn">toSorted</span>()   <span class="cm">// arr não é modificado</span>
+<span class="kw">const</span> flipped = arr.<span class="fn">toReversed</span>()</pre>
+      </div>
+
+      <div class="feature">
+        <div class="feature-header"><span class="feature-name">Promise.withResolvers()</span><span class="badge">ES2024</span></div>
+        <div class="feature-desc">Cria promise com resolve/reject expostos — elimina o padrão "deferred"</div>
+        <pre><span class="kw">const</span> { promise, resolve, reject } =
+  Promise.<span class="fn">withResolvers</span>()
+<span class="cm">// chame resolve() ou reject() de qualquer lugar</span></pre>
+      </div>
+
+      <p class="section-title">conclusão</p>
+      <div class="conclusion">
+        <p>O JavaScript evolui todo ano. <strong>Muitas features que usamos via biblioteca já são nativas</strong>. Vale checar o Baseline em MDN antes de adicionar uma dependência — há uma boa chance de já existir uma solução nativa.</p>
+      </div>
+
+      <div class="footer">
+        <div class="tags"><span class="tag">#javascript</span><span class="tag">#frontend</span><span class="tag">#webdev</span></div>
+        <span class="author">linkedin post</span>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

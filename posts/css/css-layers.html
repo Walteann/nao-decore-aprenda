@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CSS Layers</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: #0f0f0f; display: flex; justify-content: center; align-items: center; min-height: 100vh; font-family: 'Menlo','Monaco','Courier New',monospace; padding: 40px 20px; }
+    .window { width: 100%; max-width: 680px; background: #1e1e1e; border-radius: 12px; overflow: hidden; box-shadow: 0 30px 80px rgba(0,0,0,.8); border: 1px solid #333; }
+    .titlebar { background: #2d2d2d; padding: 14px 18px; display: flex; align-items: center; gap: 8px; border-bottom: 1px solid #3a3a3a; }
+    .dot { width: 13px; height: 13px; border-radius: 50%; }
+    .dot-red { background: #ff5f57; } .dot-yellow { background: #febc2e; } .dot-green { background: #28c840; }
+    .titlebar-label { margin-left: 12px; color: #6b6b6b; font-size: 13px; }
+    .content { padding: 28px 32px 36px; }
+    .headline { color: #e2e2e2; font-size: 15px; font-weight: bold; margin-bottom: 20px; }
+    .headline span { color: #38bdf8; }
+    .section-title { color: #6b6b6b; font-size: 11px; text-transform: uppercase; letter-spacing: 1.2px; margin-bottom: 10px; margin-top: 22px; }
+    .code-block { background: #0d1117; border: 1px solid #30363d; border-radius: 8px; padding: 14px 18px; }
+    .code-label { font-size: 10px; color: #6b6b6b; margin-bottom: 8px; text-transform: uppercase; }
+    pre { font-size: 12px; line-height: 1.7; color: #e2e2e2; white-space: pre-wrap; }
+    .at { color: #ff7b72; } .prop { color: #79c0ff; } .val { color: #a5d6ff; } .cm { color: #8b949e; } .sel { color: #d2a8ff; }
+    .pyramid { display: flex; flex-direction: column; gap: 4px; margin: 4px 0; }
+    .layer { border-radius: 6px; padding: 10px 16px; font-size: 12px; display: flex; justify-content: space-between; align-items: center; }
+    .layer-name { color: #e2e2e2; font-weight: bold; }
+    .layer-desc { color: #6b6b6b; font-size: 11px; }
+    .l1 { background: #1a2a1a; border: 1px solid #2d4a2d; }
+    .l2 { background: #1a1f2a; border: 1px solid #2d3a4a; }
+    .l3 { background: #2a1a2a; border: 1px solid #4a2d4a; }
+    .l4 { background: #2a1a1a; border: 1px solid #4a2d2d; }
+    .priority-label { font-size: 10px; color: #4b5563; text-align: right; margin-top: 4px; }
+    .tip { background: #252525; border: 1px solid #333; border-radius: 8px; padding: 14px 16px; margin-top: 4px; }
+    .tip-row { font-size: 12px; color: #9ca3af; padding: 5px 0; border-bottom: 1px solid #2e2e2e; display: flex; gap: 10px; line-height: 1.6; }
+    .tip-row:last-child { border-bottom: none; }
+    .tip-row strong { color: #e2e2e2; }
+    .conclusion { background: #252525; border-left: 3px solid #38bdf8; border-radius: 0 8px 8px 0; padding: 14px 16px; }
+    .conclusion p { font-size: 12px; color: #9ca3af; line-height: 1.7; }
+    .conclusion p strong { color: #38bdf8; }
+    .footer { margin-top: 24px; padding-top: 18px; border-top: 1px solid #2e2e2e; display: flex; justify-content: space-between; align-items: center; }
+    .tags { display: flex; flex-wrap: wrap; gap: 8px; }
+    .tag { font-size: 11px; color: #61dafb; background: #0d2233; padding: 3px 9px; border-radius: 4px; }
+    .author { font-size: 11px; color: #4b5563; }
+    a.back { display: inline-block; margin-bottom: 16px; color: #61dafb; font-size: 12px; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="window">
+    <div class="titlebar">
+      <div class="dot dot-red"></div><div class="dot dot-yellow"></div><div class="dot dot-green"></div>
+      <span class="titlebar-label">terminal — zsh</span>
+    </div>
+    <div class="content">
+      <a class="back" href="../../index.html">← voltar ao índice</a>
+      <p class="headline"><span>CSS @layer</span> — o fim das guerras de especificidade</p>
+
+      <p class="section-title">o problema que resolve</p>
+      <div class="tip">
+        <div class="tip-row">🔥 <span>Você importa uma lib de UI, ela sobrescreve seus estilos porque tem seletores mais específicos</span></div>
+        <div class="tip-row">🔥 <span>Você adiciona <strong>!important</strong> para forçar seu estilo — e começa a guerra de especificidades</span></div>
+        <div class="tip-row">✅ <span>Com <strong>@layer</strong> você controla a ordem de prioridade explicitamente, sem hacks</span></div>
+      </div>
+
+      <p class="section-title">como funciona — ordem define prioridade</p>
+      <div class="pyramid">
+        <div class="layer l1"><span class="layer-name">reset</span><span class="layer-desc">normalize, resets globais</span></div>
+        <div class="layer l2"><span class="layer-name">base</span><span class="layer-desc">estilos de elementos HTML</span></div>
+        <div class="layer l3"><span class="layer-name">components</span><span class="layer-desc">componentes reutilizáveis</span></div>
+        <div class="layer l4"><span class="layer-name">utilities</span><span class="layer-desc">classes utilitárias — maior prioridade</span></div>
+      </div>
+      <div class="priority-label">↑ prioridade cresce para cima</div>
+
+      <p class="section-title">na prática</p>
+      <div class="code-block">
+        <div class="code-label">styles.css</div>
+        <pre><span class="cm">/* 1. declarar a ordem */</span>
+<span class="at">@layer</span> reset, base, components, utilities;
+
+<span class="cm">/* 2. colocar lib de terceiros na camada de menor prioridade */</span>
+<span class="at">@import</span> <span class="val">'some-ui-lib.css'</span> layer(base);
+
+<span class="cm">/* 3. seus estilos sempre ganham, sem !important */</span>
+<span class="at">@layer</span> components {
+  <span class="sel">.btn</span> { <span class="prop">background</span>: <span class="val">blue</span>; }
+}</pre>
+      </div>
+
+      <p class="section-title">conclusão</p>
+      <div class="conclusion">
+        <p><strong>@layer</strong> inverte o jogo: em vez de aumentar especificidade para vencer conflitos, você define explicitamente quem tem prioridade. Suporte total em todos os browsers modernos desde 2022. Adote antes que o próximo <strong>!important</strong> apareça no seu código.</p>
+      </div>
+
+      <div class="footer">
+        <div class="tags"><span class="tag">#css</span><span class="tag">#frontend</span><span class="tag">#webdev</span></div>
+        <span class="author">linkedin post</span>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

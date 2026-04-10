@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Não decore, aprenda. — Walteann Costa</title>
+  <meta name="description" content="Portal central com 32 posts de Frontend para LinkedIn: Angular, JavaScript, CSS, React, Performance, Arquitetura, Acessibilidade e Web APIs." />
+  <meta name="author" content="Walteann Costa" />
+  <meta name="keywords" content="frontend, angular, javascript, css, react, performance, acessibilidade, web apis, linkedin posts" />
+  <meta property="og:title" content="Não decore, aprenda. — Walteann Costa" />
+  <meta property="og:description" content="32 posts de Frontend para LinkedIn no estilo terminal macOS: Angular, JavaScript, CSS, React, Performance e mais." />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="pt_BR" />
+  <meta property="og:image" content="assets/og-cover.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Não decore, aprenda. — Walteann Costa" />
+  <meta property="og:url" content="https://SEU-DOMINIO.com/index.html" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Não decore, aprenda. — Walteann Costa" />
+  <meta name="twitter:description" content="32 posts de Frontend para LinkedIn no estilo terminal macOS: Angular, JavaScript, CSS, React, Performance e mais." />
+  <meta name="twitter:image" content="assets/og-cover.png" />
+  <link rel="canonical" href="https://SEU-DOMINIO.com/index.html" />
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: #0f0f0f;
+      min-height: 100vh;
+      font-family: 'Menlo', 'Monaco', 'Courier New', monospace;
+      padding: 40px 20px;
+      color: #e2e2e2;
+    }
+
+    .container { max-width: 960px; margin: 0 auto; }
+
+    /* ── Header ── */
+    .header {
+      background: #1e1e1e;
+      border: 1px solid #333;
+      border-radius: 12px;
+      overflow: hidden;
+      margin-bottom: 24px;
+    }
+    .header-bar {
+      background: #2d2d2d;
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border-bottom: 1px solid #3a3a3a;
+    }
+    .dot { width: 13px; height: 13px; border-radius: 50%; }
+    .dot-red    { background: #ff5f57; }
+    .dot-yellow { background: #febc2e; }
+    .dot-green  { background: #28c840; }
+    .bar-label  { margin-left: 12px; color: #6b6b6b; font-size: 13px; }
+    .header-content { padding: 28px 32px; }
+    .header-title { font-size: 20px; font-weight: bold; color: #e2e2e2; margin-bottom: 6px; }
+    .header-title span { color: #61dafb; }
+    .header-sub { font-size: 12px; color: #6b6b6b; margin-bottom: 18px; }
+    .stats { display: flex; gap: 20px; flex-wrap: wrap; }
+    .stat { background: #252525; border: 1px solid #333; border-radius: 8px; padding: 10px 16px; text-align: center; }
+    .stat-num   { font-size: 22px; font-weight: bold; color: #e2e2e2; }
+    .stat-label { font-size: 10px; color: #6b6b6b; margin-top: 2px; }
+
+    /* ── Nav de séries ── */
+
+    /* ── Toolbar ── */
+    .toolbar {
+      background: #1e1e1e;
+      border: 1px solid #333;
+      border-radius: 10px;
+      padding: 16px 20px;
+      margin-bottom: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .search-input {
+      width: 100%;
+      background: #0f0f0f;
+      border: 1px solid #333;
+      border-radius: 8px;
+      padding: 10px 14px;
+      color: #e2e2e2;
+      font-family: inherit;
+      font-size: 12px;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    .search-input:focus       { border-color: #61dafb; }
+    .search-input::placeholder { color: #4b5563; }
+
+    .filters { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    .filter-btn {
+      font-family: inherit;
+      font-size: 11px;
+      padding: 5px 12px;
+      border-radius: 6px;
+      border: 1px solid #333;
+      background: #252525;
+      color: #6b6b6b;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .filter-btn:hover { color: #e2e2e2; border-color: #555; }
+
+    .filter-btn.active[data-filter="all"]     { color: #e2e2e2; border-color: #555;    background: #2a2a2a; }
+    .filter-btn.active[data-filter="angular"] { color: #dd0031; border-color: #dd0031; background: #2a0a0a; }
+    .filter-btn.active[data-filter="js"]      { color: #facc15; border-color: #facc15; background: #2a2500; }
+    .filter-btn.active[data-filter="css"]     { color: #38bdf8; border-color: #38bdf8; background: #0d2233; }
+    .filter-btn.active[data-filter="react"]   { color: #61dafb; border-color: #61dafb; background: #0a1f2a; }
+    .filter-btn.active[data-filter="perf"]    { color: #34d399; border-color: #34d399; background: #0a2a1a; }
+    .filter-btn.active[data-filter="arch"]    { color: #a78bfa; border-color: #a78bfa; background: #1a1025; }
+    .filter-btn.active[data-filter="a11y"]    { color: #f472b6; border-color: #f472b6; background: #2a0a18; }
+    .filter-btn.active[data-filter="tools"]   { color: #fb923c; border-color: #fb923c; background: #2a1500; }
+    .filter-btn.active[data-filter="webapis"] { color: #61dafb; border-color: #61dafb; background: #0a1f2a; }
+
+    .counter { font-size: 11px; color: #6b6b6b; text-align: right; }
+
+    /* ── Grid ── */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    /* ── Card base ── */
+    .card {
+      background: #1e1e1e;
+      border: 1px solid #333;
+      border-radius: 10px;
+      overflow: hidden;
+      position: relative;
+      transition: border-color 0.15s, background 0.15s, transform 0.15s;
+    }
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+    }
+    .card:hover { background: #252525; transform: translateY(-2px); }
+    .card a {
+      display: block;
+      padding: 16px;
+      text-decoration: none;
+    }
+    .card-icon  { font-size: 18px; margin-bottom: 8px; }
+    .card-title { font-size: 12px; font-weight: bold; color: #e2e2e2; margin-bottom: 4px; line-height: 1.4; }
+    .card-desc  { font-size: 11px; color: #6b6b6b; line-height: 1.5; }
+
+    /* ── Em breve ── */
+    .card.soon { opacity: 0.45; cursor: default; pointer-events: none; }
+    .card.soon::before { background: #4b5563 !important; }
+    .card.soon .card-title { color: #4b5563 !important; }
+    .card.soon:hover { transform: none; border-color: #333; background: #1e1e1e; }
+
+    /* ── Status badges ── */
+    .badge-status { display: inline-block; font-size: 9px; padding: 2px 7px; border-radius: 4px; margin-top: 6px; font-weight: bold; letter-spacing: 0.5px; }
+    .badge-done   { background: #0d2a0d; color: #34d399; border: 1px solid #1a4a1a; }
+    .badge-soon   { background: #252525; color: #4b5563; border: 1px solid #333; }
+
+    /* ── Cores por categoria ── */
+    .card[data-cat="angular"]::before      { background: #dd0031; }
+    .card[data-cat="angular"]:hover        { border-color: #dd0031; }
+    .card[data-cat="angular"] .card-title  { color: #dd0031; }
+
+    .card[data-cat="js"]::before           { background: #facc15; }
+    .card[data-cat="js"]:hover             { border-color: #facc15; }
+    .card[data-cat="js"] .card-title       { color: #facc15; }
+
+    .card[data-cat="css"]::before          { background: #38bdf8; }
+    .card[data-cat="css"]:hover            { border-color: #38bdf8; }
+    .card[data-cat="css"] .card-title      { color: #38bdf8; }
+
+    .card[data-cat="react"]::before        { background: #61dafb; }
+    .card[data-cat="react"]:hover          { border-color: #61dafb; }
+    .card[data-cat="react"] .card-title    { color: #61dafb; }
+
+    .card[data-cat="perf"]::before         { background: #34d399; }
+    .card[data-cat="perf"]:hover           { border-color: #34d399; }
+    .card[data-cat="perf"] .card-title     { color: #34d399; }
+
+    .card[data-cat="arch"]::before         { background: #a78bfa; }
+    .card[data-cat="arch"]:hover           { border-color: #a78bfa; }
+    .card[data-cat="arch"] .card-title     { color: #a78bfa; }
+
+    .card[data-cat="a11y"]::before         { background: #f472b6; }
+    .card[data-cat="a11y"]:hover           { border-color: #f472b6; }
+    .card[data-cat="a11y"] .card-title     { color: #f472b6; }
+
+    .card[data-cat="tools"]::before        { background: #fb923c; }
+    .card[data-cat="tools"]:hover          { border-color: #fb923c; }
+    .card[data-cat="tools"] .card-title    { color: #fb923c; }
+
+    .card[data-cat="webapis"]::before      { background: #61dafb; }
+    .card[data-cat="webapis"]:hover        { border-color: #61dafb; }
+    .card[data-cat="webapis"] .card-title  { color: #61dafb; }
+
+    /* ── Badge de categoria ── */
+    .badge-cat {
+      display: inline-block;
+      font-size: 9px;
+      padding: 2px 7px;
+      border-radius: 4px;
+      margin-top: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      font-weight: bold;
+    }
+    .card[data-cat="angular"] .badge-cat  { background: #2a0a0a; color: #dd0031; border: 1px solid #5a1a1a; }
+    .card[data-cat="js"]      .badge-cat  { background: #2a2500; color: #facc15; border: 1px solid #4a4000; }
+    .card[data-cat="css"]     .badge-cat  { background: #0d2233; color: #38bdf8; border: 1px solid #1a3a4a; }
+    .card[data-cat="react"]   .badge-cat  { background: #0a1f2a; color: #61dafb; border: 1px solid #1a3a4a; }
+    .card[data-cat="perf"]    .badge-cat  { background: #0a2a1a; color: #34d399; border: 1px solid #1a4a2a; }
+    .card[data-cat="arch"]    .badge-cat  { background: #1a1025; color: #a78bfa; border: 1px solid #3a2555; }
+    .card[data-cat="a11y"]    .badge-cat  { background: #2a0a18; color: #f472b6; border: 1px solid #5a1a38; }
+    .card[data-cat="tools"]   .badge-cat  { background: #2a1500; color: #fb923c; border: 1px solid #4a3000; }
+    .card[data-cat="webapis"] .badge-cat  { background: #0a1f2a; color: #61dafb; border: 1px solid #1a3a4a; }
+
+    /* ── Estado vazio ── */
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: #4b5563;
+      font-size: 13px;
+      line-height: 1.8;
+    }
+    .empty-state strong { color: #6b6b6b; }
+
+    /* ── Footer ── */
+    .footer-bar {
+      text-align: center;
+      padding: 24px;
+      font-size: 11px;
+      color: #4b5563;
+      border-top: 1px solid #2e2e2e;
+      margin-top: 32px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+
+    <header class="header">
+      <div class="header-bar">
+        <div class="dot dot-red"></div>
+        <div class="dot dot-yellow"></div>
+        <div class="dot dot-green"></div>
+      </div>
+      <div class="header-content">
+        <h1 class="header-title">Não decore, <span>aprenda.</span></h1>
+        <p class="header-sub">Todos os posts em um lugar — busque e filtre por linguagem ou categoria</p>
+        <div class="stats">
+          <div class="stat"><div class="stat-num">32</div><div class="stat-label">posts</div></div>
+          <div class="stat"><div class="stat-num">9</div><div class="stat-label">categorias</div></div>
+          <div class="stat"><div class="stat-num">∞</div><div class="stat-label">screenshots</div></div>
+        </div>
+      </div>
+    </header>
+
+
+    <section class="toolbar" aria-label="Busca e filtros">
+      <input
+        class="search-input"
+        id="search"
+        type="search"
+        placeholder="Buscar post... (ex: lazy loading, signals, css layers)"
+        autocomplete="off"
+      />
+      <div class="filters" role="group" aria-label="Filtrar por categoria">
+        <button class="filter-btn active" data-filter="all">Todos</button>
+        <button class="filter-btn" data-filter="angular">Angular</button>
+        <button class="filter-btn" data-filter="js">JavaScript</button>
+        <button class="filter-btn" data-filter="css">CSS</button>
+        <button class="filter-btn" data-filter="react">React</button>
+        <button class="filter-btn" data-filter="perf">Performance</button>
+        <button class="filter-btn" data-filter="arch">Arquitetura</button>
+        <button class="filter-btn" data-filter="a11y">A11y</button>
+        <button class="filter-btn" data-filter="tools">Ferramentas</button>
+        <button class="filter-btn" data-filter="webapis">Web APIs</button>
+      </div>
+      <p class="counter" id="counter" aria-live="polite">32 de 32 posts</p>
+    </section>
+
+    <main>
+      <div class="grid" id="posts-grid">
+
+        <!-- Angular -->
+        <article class="card" data-cat="angular"
+                 data-title="S.O.L.I.D no Angular"
+                 data-desc="Princípios aplicados a serviços, componentes e injeção de dependência">
+          <a href="viewer.html?post=posts/angular/solid-angular">
+            <div class="card-icon">🏛️</div>
+            <div class="card-title">S.O.L.I.D no Angular</div>
+            <div class="card-desc">Princípios aplicados a serviços, componentes e injeção de dependência</div>
+            <span class="badge-cat">Angular</span>
+            <span class="badge-status badge-done">publicado</span>
+          </a>
+        </article>
+
+        <article class="card" data-cat="angular"
+                 data-title="TrackBy no Angular"
+                 data-desc="Como evitar re-renders desnecessários em listas com ngFor">
+          <a href="viewer.html?post=posts/angular/angular-trackby">
+            <div class="card-icon">🔁</div>
+            <div class="card-title">TrackBy no Angular</div>
+            <div class="card-desc">Como evitar re-renders desnecessários em listas com ngFor</div>
+            <span class="badge-cat">Angular</span>
+            <span class="badge-status badge-done">publicado</span>
+          </a>
+        </article>
+
+        <article class="card soon" data-cat="angular"
+                 data-title="OnPush + ChangeDetectorRef"
+                 data-desc="Estratégia de detecção de mudanças para componentes de alta performance">
+          <a href="posts/angular/angular-onpush.html">
+            <div class="card-icon">⚡</div>
+            <div class="card-title">OnPush + ChangeDetectorRef</div>
+            <div class="card-desc">Estratégia de detecção de mudanças para componentes de alta performance</div>
+            <span class="badge-cat">Angular</span>
+            <span class="badge-status badge-soon">em breve</span>
+          </a>
+        </article>
+
+        <article class="card soon" data-cat="angular"
+                 data-title="@defer Deferrable Views"
+                 data-desc="Carregamento lazy nativo de blocos de template no Angular 17+">
+          <a href="posts/angular/angular-defer.html">
+            <div class="card-icon">🦥</div>
+            <div class="card-title">@defer — Deferrable Views</div>
+            <div class="card-desc">Carregamento lazy nativo de blocos de template no Angular 17+</div>
+            <span class="badge-cat">Angular</span>
+            <span class="badge-status badge-soon">em breve</span>
+          </a>
+        </article>
+
+        <article class="card soon" data-cat="angular"
+                 data-title="Signals vs RxJS"
+                 data-desc="Quando usar Signals e quando manter RxJS em projetos Angular modernos">
+          <a href="posts/angular/angular-signals-vs-rxjs.html">
+            <div class="card-icon">📡</div>
+            <div class="card-title">Signals vs RxJS</div>
+            <div class="card-desc">Quando usar Signals e quando manter RxJS em projetos Angular modernos</div>
+            <span class="badge-cat">Angular</span>
+            <span class="badge-status badge-soon">em breve</span>
+          </a>
+        </article>
+
+        <!-- JavaScript -->
+        <article class="card soon" data-cat="js"
+                 data-title="Novidades do JavaScript"
+                 data-desc="Recursos mais recentes da linguagem que você já pode usar hoje">
+          <a href="posts/javascript/js-novidades.html">
+            <div class="card-icon">🆕</div>
+            <div class="card-title">Novidades do JavaScript</div>
+            <div class="card-desc">Recursos mais recentes da linguagem que você já pode usar hoje</div>
+            <span class="badge-cat">JavaScript</span>
+            <span class="badge-status badge-soon">em breve</span>
+          </a>
+        </article>
+
+        <article class="card soon" data-cat="js"
+                 data-title="Métodos JS Modernos"
+                 data-desc="Array, Object e String methods que substituem loops e boilerplate antigo">
+          <a href="posts/javascript/metodos-js-modernos.html">
+            <div class="card-icon">🔧</div>
+            <div class="card-title">Métodos JS Modernos</div>
+            <div class="card-desc">Array, Object e String methods que substituem loops e boilerplate antigo</div>
+            <span class="badge-cat">JavaScript</span>
+            <span class="badge-status badge-soon">em breve</span>
+          </a>
+        </article>
+
+        <article class="card soon" data-cat="js"
+                 data-title="Top-level Await"
+                 data-desc="Como usar await fora de funções async nos módulos ES2022">
+          <a href="posts/javascript/top-level-await.html">
+            <div class="card-icon">⏳</div>
+            <div class="card-title">Top-level Await</div>
+            <div class="card-desc">Como usar await fora de funções async nos módulos ES2022</div>
+            <span class="badge-cat">JavaScript</span>
+            <span class="badge-status badge-soon">em breve</span>
+          </a>
+        </article>
+
+        <article class="card soon" data-cat="js"
+                 data-title="Web Workers"
+                 data-desc="Processamento paralelo no browser sem travar a thread principal">
+          <a href="posts/javascript/web-workers.html">
+            <div class="card-icon">🧵</div>
+            <div class="card-title">Web Workers</div>
+            <div class="card-desc">Processamento paralelo no browser sem travar a thread principal</div>
+            <span class="badge-cat">JavaScript</span>
+            <span class="badge-status badge-soon">em breve</span>
+          </a>
+        </article>
+
+        <!-- CSS -->
+        <article class="card soon" data-cat="css"
+                 data-title="CSS Layers"
+                 data-desc="Controle de cascade e especificidade com @layer no CSS moderno">
+          <a href="posts/css/css-layers.html">
+            <div class="card-icon">🍰</div>
+            <div class="card-title">CSS Layers</div>
+            <div class="card-desc">Controle de cascade e especificidade com @layer no CSS moderno</div>
+            <span class="badge-cat">CSS</span>
+            <span class="badge-status badge-soon">em breve</span>
+          </a>
+        </article>
+
+        <article class="card soon" data-cat="css"
+                 data-title="Container Queries"
+                 data-desc="Layouts responsivos baseados no tamanho do componente, não da janela">
+          <a href="posts/css/container-queries.html">
+            <div class="card-icon">📦</div>
+            <div class="card-title">Container Queries</div>
+            <div class="card-desc">Layouts responsivos baseados no tamanho do componente, não da janela</div>
+            <span class="badge-cat">CSS</span>
+            <span class="badge-status badge-soon">em breve</span>
+          </a>
+        </article>
+
+        <article class="card soon" data-cat="css"
+                 data-title="Animações CSS vs JavaScript"
+                 data-desc="Quando usar CSS animations, transitions ou a Web Animations API">
+          <a href="posts/css/animacoes-css-js.html">
+            <div class="card-icon">🎬</div>
+            <div class="card-title">Animações CSS vs JS</div>
+            <div class="card-desc">Quando usar CSS animations, transitions ou a Web Animations API</div>
+            <span class="badge-cat">CSS</span>
+            <span class="badge-status badge-soon">em breve</span>
+          </a>
+        </article>
+
+        <article class="card soon" data-cat="css"
+                 data-title="Scroll-Driven Animations"
+                 data-desc="Animações vinculadas ao scroll com CSS puro, sem JavaScript">
+          <a href="posts/css/scroll-driven-animations.html">
+            <div class="card-icon">📜</div>
+            <div class="card-title">Scroll-Driven Animations</div>
+            <div class="card-desc">Animações vinculadas ao scroll com CSS puro, sem JavaScript</div>
+            <span class="badge-cat">CSS</span>
+            <span class="badge-status badge-soon">em breve</span>
+          </a>
+        </article>
+
+        <!-- React -->
+        <article class="card soon" data-cat="react"
+                 data-title="Memoização no React"
+                 data-desc="Quando e como usar useMemo, useCallback e React.memo corretamente">
+          <a href="posts/react/memoizacao-react.html">
+            <div class="card-icon">🧠</div>
+            <div class="card-title">Memoização no React</div>
+            <div class="card-desc">Quando e como usar useMemo, useCallback e React.memo corretamente</div>
+            <span class="badge-cat">React</span>
+            <span class="badge-status badge-soon">em breve</span>
+          </a>
+        </article>
+
+        <article class="card soon" data-cat="react"
+                 data-title="React Server Components"
+                 data-desc="O novo modelo mental do React com componentes que rodam no servidor">
+          <a href="posts/react/react-server-components.html">
+            <div class="card-icon">🖥️</div>
+            <div class="card-title">React Server Components</div>
+            <div class="card-desc">O novo modelo mental do React com componentes que rodam no servidor</div>
+            <span class="badge-cat">React</span>
+            <span class="badge-status badge-soon">em breve</span>
+          </a>
+        </article>
+
+        <article class="card soon" data-cat="react"
+                 data-title="Compound Components"
+                 data-desc="Padrão de composição avançado para APIs de componentes flexíveis">
+          <a href="posts/react/compound-components.html">
+            <div class="card-icon">🧩</div>
+            <div class="card-title">Compound Components</div>
+            <div class="card-desc">Padrão de composição avançado para APIs de componentes flexíveis</div>
+            <span class="badge-cat">React</span>
+            <span class="badge-status badge-soon">em breve</span>
+          </a>
+        </article>
+
+        <!-- Performance -->
+        <article class="card soon" data-cat="perf"
+                 data-title="Vite vs Turbopack 2025"
+                 data-desc="Comparativo atualizado entre as duas ferramentas de build mais rápidas">
+          <a href="posts/performance/vite-vs-turbopack.html">
+            <div class="card-icon">⚡</div>
+            <div class="card-title">Vite vs Turbopack 2025</div>
+            <div class="card-desc">Comparativo atualizado entre as duas ferramentas de build mais rápidas</div>
+            <span class="badge-cat">Performance</span>
+            <span class="badge-status badge-soon">em breve</span>
+          </a>
+        </article>
+
+        <article class="card soon" data-cat="perf"
+                 data-title="Core Web Vitals na prática"
+                 data-desc="LCP, CLS e INP explicados com exemplos reais e como melhorá-los">
+          <a href="posts/performance/core-web-vitals.html">
+            <div class="card-icon">📊</div>
+            <div class="card-title">Core Web Vitals na prática</div>
+            <div class="card-desc">LCP, CLS e INP explicados com exemplos reais e como melhorá-los</div>
+            <span class="badge-cat">Performance</span>
+            <span class="badge-status badge-soon">em breve</span>
+          </a>
+        </article>
+
+        <article class="card soon" data-cat="perf"
+                 data-title="Lazy Loading além de imagens"
+                 data-desc="Técnicas de carregamento tardio para scripts, componentes e rotas">
+          <a href="posts/performance/lazy-loading.html">
+            <div class="card-icon">🦋</div>
+            <div class="card-title">Lazy Loading além de imagens</div>
+            <div class="card-desc">Técnicas de carregamento tardio para scripts, componentes e rotas</div>
+            <span class="badge-cat">Performance</span>
+            <span class="badge-status badge-soon">em breve</span>
+          </a>
+        </article>
+
+        <article class="card soon" data-cat="perf"
+                 data-title="Bundle Size"
+                 data-desc="Como analisar e reduzir o tamanho do bundle JavaScript em produção">
+          <a href="posts/performance/bundle-size.html">
+            <div class="card-icon">📦</div>
+            <div class="card-title">Bundle Size</div>
+            <div class="card-desc">Como analisar e reduzir o tamanho do bundle JavaScript em produção</div>
+            <span class="badge-cat">Performance</span>
+            <span class="badge-status badge-soon">em breve</span>
+          </a>
+        </article>
+
+        <!-- Arquitetura -->
+        <article class="card soon" data-cat="arch"
+                 data-title="Islands Architecture"
+                 data-desc="Hidratação parcial e ilhas de interatividade em páginas estáticas">
+          <a href="posts/architecture/islands-architecture.html">
+            <div class="card-icon">🏝️</div>
+            <div class="card-title">Islands Architecture</div>
+            <div class="card-desc">Hidratação parcial e ilhas de interatividade em páginas estáticas</div>
+            <span class="badge-cat">Arquitetura</span>
+            <span class="badge-status badge-soon">em breve</span>
+          </a>
+        </article>
+
+        <article class="card soon" data-cat="arch"
+                 data-title="Micro-frontends"
+                 data-desc="Como dividir uma aplicação frontend em partes independentes e deployáveis">
+          <a href="posts/architecture/micro-frontends.html">
+            <div class="card-icon">🔀</div>
+            <div class="card-title">Micro-frontends</div>
+            <div class="card-desc">Como dividir uma aplicação frontend em partes independentes e deployáveis</div>
+            <span class="badge-cat">Arquitetura</span>
+            <span class="badge-status badge-soon">em breve</span>
+          </a>
+        </article>
+
+        <article class="card soon" data-cat="arch"
+                 data-title="Design System"
+                 data-desc="Como estruturar, documentar e escalar um design system no frontend">
+          <a href="posts/architecture/design-system.html">
+            <div class="card-icon">🎨</div>
+            <div class="card-title">Design System</div>
+            <div class="card-desc">Como estruturar, documentar e escalar um design system no frontend</div>
+            <span class="badge-cat">Arquitetura</span>
+            <span class="badge-status badge-soon">em breve</span>
+          </a>
+        </article>
+
+        <article class="card" data-cat="arch"
+                 data-title="Clean Code no Frontend"
+                 data-desc="Princípios de código limpo aplicados a componentes, funções e nomes">
+          <a href="viewer.html?post=posts/architecture/clean-code">
+            <div class="card-icon">✨</div>
+            <div class="card-title">Clean Code no Frontend</div>
+            <div class="card-desc">Princípios de código limpo aplicados a componentes, funções e nomes</div>
+            <span class="badge-cat">Arquitetura</span>
+            <span class="badge-status badge-done">publicado</span>
+          </a>
+        </article>
+
+        <!-- A11y -->
+        <article class="card soon" data-cat="a11y"
+                 data-title="ARIA: o que não fazer"
+                 data-desc="Erros comuns no uso de atributos ARIA que prejudicam leitores de tela">
+          <a href="posts/a11y/aria-erros.html">
+            <div class="card-icon">♿</div>
+            <div class="card-title">ARIA: o que não fazer</div>
+            <div class="card-desc">Erros comuns no uso de atributos ARIA que prejudicam leitores de tela</div>
+            <span class="badge-cat">A11y</span>
+            <span class="badge-status badge-soon">em breve</span>
+          </a>
+        </article>
+
+        <article class="card soon" data-cat="a11y"
+                 data-title="Focus Management em SPAs"
+                 data-desc="Como gerenciar o foco de teclado em aplicações de página única">
+          <a href="posts/a11y/focus-management.html">
+            <div class="card-icon">🎯</div>
+            <div class="card-title">Focus Management em SPAs</div>
+            <div class="card-desc">Como gerenciar o foco de teclado em aplicações de página única</div>
+            <span class="badge-cat">A11y</span>
+            <span class="badge-status badge-soon">em breve</span>
+          </a>
+        </article>
+
+        <article class="card soon" data-cat="a11y"
+                 data-title="Dark Mode Acessível"
+                 data-desc="Como implementar tema escuro com contraste adequado e preferências do sistema">
+          <a href="posts/a11y/dark-mode-acessivel.html">
+            <div class="card-icon">🌙</div>
+            <div class="card-title">Dark Mode Acessível</div>
+            <div class="card-desc">Como implementar tema escuro com contraste adequado e preferências do sistema</div>
+            <span class="badge-cat">A11y</span>
+            <span class="badge-status badge-soon">em breve</span>
+          </a>
+        </article>
+
+        <!-- Ferramentas -->
+        <article class="card soon" data-cat="tools"
+                 data-title="Biome vs ESLint + Prettier"
+                 data-desc="Comparativo de ferramentas de lint e formatação para projetos modernos">
+          <a href="posts/tools/biome-eslint-prettier.html">
+            <div class="card-icon">🛠️</div>
+            <div class="card-title">Biome vs ESLint + Prettier</div>
+            <div class="card-desc">Comparativo de ferramentas de lint e formatação para projetos modernos</div>
+            <span class="badge-cat">Ferramentas</span>
+            <span class="badge-status badge-soon">em breve</span>
+          </a>
+        </article>
+
+        <article class="card soon" data-cat="tools"
+                 data-title="Storybook 8"
+                 data-desc="Novidades do Storybook 8 e como documentar componentes de forma eficiente">
+          <a href="posts/tools/storybook-8.html">
+            <div class="card-icon">📖</div>
+            <div class="card-title">Storybook 8</div>
+            <div class="card-desc">Novidades do Storybook 8 e como documentar componentes de forma eficiente</div>
+            <span class="badge-cat">Ferramentas</span>
+            <span class="badge-status badge-soon">em breve</span>
+          </a>
+        </article>
+
+        <article class="card soon" data-cat="tools"
+                 data-title="O Soco do Bootstrap"
+                 data-desc="Por que depender de frameworks CSS pesados prejudica performance e flexibilidade">
+          <a href="posts/tools/soco-bootstrap.html">
+            <div class="card-icon">🥊</div>
+            <div class="card-title">O Soco do Bootstrap</div>
+            <div class="card-desc">Por que depender de frameworks CSS pesados prejudica performance e flexibilidade</div>
+            <span class="badge-cat">Ferramentas</span>
+            <span class="badge-status badge-soon">em breve</span>
+          </a>
+        </article>
+
+        <!-- Web APIs -->
+        <article class="card soon" data-cat="webapis"
+                 data-title="View Transitions API"
+                 data-desc="Transições de página nativas no browser com a View Transitions API">
+          <a href="posts/webapis/view-transitions-api.html">
+            <div class="card-icon">🌊</div>
+            <div class="card-title">View Transitions API</div>
+            <div class="card-desc">Transições de página nativas no browser com a View Transitions API</div>
+            <span class="badge-cat">Web APIs</span>
+            <span class="badge-status badge-soon">em breve</span>
+          </a>
+        </article>
+
+        <article class="card soon" data-cat="webapis"
+                 data-title="Baseline 2025"
+                 data-desc="Quais APIs e recursos web são seguros para usar em produção hoje">
+          <a href="posts/webapis/baseline-2025.html">
+            <div class="card-icon">📐</div>
+            <div class="card-title">Baseline 2025</div>
+            <div class="card-desc">Quais APIs e recursos web são seguros para usar em produção hoje</div>
+            <span class="badge-cat">Web APIs</span>
+            <span class="badge-status badge-soon">em breve</span>
+          </a>
+        </article>
+
+      </div><!-- /#posts-grid -->
+
+      <div class="empty-state" id="empty-state" hidden>
+        <p>Nenhum post encontrado para <strong>"<span id="empty-term"></span>"</strong></p>
+        <p style="margin-top: 8px; font-size: 11px;">Tente outro termo ou remova o filtro ativo.</p>
+      </div>
+    </main>
+
+    <footer class="footer-bar">
+      32 posts · 9 categorias · by Walteann Costa
+    </footer>
+
+  </div><!-- /.container -->
+
+  <script>
+    (function () {
+      var searchInput = document.getElementById('search');
+      var filterBtns  = document.querySelectorAll('.filter-btn');
+      var cards       = document.querySelectorAll('#posts-grid .card');
+      var counter     = document.getElementById('counter');
+      var emptyState  = document.getElementById('empty-state');
+      var emptyTerm   = document.getElementById('empty-term');
+      var total       = cards.length;
+      var activeFilter = 'all';
+
+      function normalize(str) {
+        return str.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+      }
+
+      function applyFilters() {
+        var term = normalize(searchInput.value.trim());
+        var visible = 0;
+
+        cards.forEach(function (card) {
+          var matchesCat    = activeFilter === 'all' || card.dataset.cat === activeFilter;
+          var matchesSearch = !term ||
+            normalize(card.dataset.title || '').includes(term) ||
+            normalize(card.dataset.desc  || '').includes(term);
+
+          card.hidden = !(matchesCat && matchesSearch);
+          if (!card.hidden) visible++;
+        });
+
+        counter.textContent = visible + ' de ' + total + ' posts';
+        emptyState.hidden   = visible > 0;
+        if (visible === 0) emptyTerm.textContent = searchInput.value.trim();
+      }
+
+      var timer;
+      searchInput.addEventListener('input', function () {
+        clearTimeout(timer);
+        timer = setTimeout(applyFilters, 120);
+      });
+
+      filterBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          filterBtns.forEach(function (b) { b.classList.remove('active'); });
+          btn.classList.add('active');
+          activeFilter = btn.dataset.filter;
+          applyFilters();
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

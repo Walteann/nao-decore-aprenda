@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TrackBy no Angular</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Inter:wght@400;600;700;800&display=swap');
+
+    body {
+      background: #080808;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 48px;
+      padding: 48px 0 80px;
+      font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+    }
+
+    .slide {
+      width: 1080px;
+      height: 1350px;
+      background: #0a0a0a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .window {
+      width: 984px;
+      height: 1262px;
+      background: #1a1a1a;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1px solid #2a2a2a;
+      box-shadow: 0 32px 80px rgba(0,0,0,.7);
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ── titlebar ── */
+    .titlebar {
+      background: #242424;
+      padding: 0 32px;
+      height: 70px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
+      border-bottom: 1px solid #2e2e2e;
+    }
+    .dots { display: flex; gap: 10px; }
+    .dot { width: 18px; height: 18px; border-radius: 50%; }
+    .dot-r { background: #ff5f57; }
+    .dot-y { background: #febc2e; }
+    .dot-g { background: #28c840; }
+    .titlebar-label {
+      margin-left: 14px;
+      color: #909090;
+      font-family: 'JetBrains Mono', 'Courier New', monospace;
+      font-size: 24px;
+    }
+    .slide-badge {
+      margin-left: auto;
+      font-family: 'JetBrains Mono', 'Courier New', monospace;
+      font-size: 20px;
+      color: #707070;
+      background: #1e1e1e;
+      border: 1px solid #333;
+      padding: 5px 16px;
+      border-radius: 20px;
+    }
+
+    /* ── content ── */
+    .content {
+      padding: 44px 52px 40px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* ── tipografia ── */
+    .headline {
+      color: #ebebeb;
+      font-size: 80px;
+      font-weight: 800;
+      line-height: 1.15;
+      margin-bottom: 16px;
+    }
+    .headline em { color: #dd0031; font-style: normal; }
+
+    .subtitle {
+      font-size: 36px;
+      color: #a8a8a8;
+      line-height: 1.45;
+      margin-bottom: 36px;
+    }
+
+    .section-label {
+      font-family: 'JetBrains Mono', 'Courier New', monospace;
+      font-size: 20px;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      color: #a0a0a0;
+      margin-bottom: 14px;
+      margin-top: 30px;
+    }
+
+    /* ── painéis ── */
+    .panel {
+      background: #202020;
+      border: 1px solid #2e2e2e;
+      border-radius: 16px;
+      padding: 26px 28px;
+    }
+
+    /* ── itens comparativos ── */
+    .items-row { display: flex; gap: 14px; margin-bottom: 10px; }
+    .item {
+      flex: 1;
+      padding: 18px 0;
+      text-align: center;
+      border-radius: 12px;
+      font-family: 'JetBrains Mono', 'Courier New', monospace;
+      font-size: 28px;
+      font-weight: 700;
+    }
+    .item.red   { background: #2d1111; border: 1px solid #6b1f1f; color: #ff8080; }
+    .item.green { background: #0d2a18; border: 1px solid #1a5c32; color: #4ade9e; }
+
+    .arrow-txt {
+      text-align: center;
+      color: #a0a0a0;
+      font-size: 24px;
+      padding: 14px 0;
+    }
+
+    .legend {
+      display: flex;
+      gap: 24px;
+      margin-top: 16px;
+      flex-wrap: wrap;
+    }
+    .leg { display: flex; align-items: center; gap: 9px; font-size: 22px; color: #a8a8a8; }
+    .leg-dot { width: 14px; height: 14px; border-radius: 4px; flex-shrink: 0; }
+
+    /* ── callout ── */
+    .callout {
+      background: #1e1e1e;
+      border: 1px solid #2e2e2e;
+      border-left: 4px solid #a0a0a0;
+      border-radius: 0 12px 12px 0;
+      padding: 20px 24px;
+      margin-top: 18px;
+    }
+    .callout p { font-size: 28px; color: #b0b0b0; line-height: 1.6; }
+    .callout p strong { color: #e0e0e0; }
+
+    /* ── estado local ── */
+    .state-box {
+      background: #130d1f;
+      border: 1px solid #3a2060;
+      border-radius: 16px;
+      padding: 28px 30px;
+    }
+    .state-box-title {
+      font-size: 32px;
+      font-weight: 700;
+      color: #c4b5fd;
+      margin-bottom: 22px;
+    }
+    .state-items { display: flex; flex-direction: column; gap: 16px; }
+    .state-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 18px;
+      background: #1a1030;
+      border: 1px solid #2d1f50;
+      border-radius: 12px;
+      padding: 20px 22px;
+    }
+    .state-item-icon { font-size: 40px; flex-shrink: 0; }
+    .state-item-text strong { font-size: 28px; color: #e2e2e2; display: block; margin-bottom: 6px; }
+    .state-item-text span { font-size: 24px; color: #a8a8a8; line-height: 1.5; }
+
+    /* ── conclusão ── */
+    .conclusion {
+      background: #191919;
+      border-left: 5px solid #dd0031;
+      border-radius: 0 14px 14px 0;
+      padding: 24px 28px;
+    }
+    .conclusion p { font-size: 28px; color: #c0c0c0; line-height: 1.7; }
+    .conclusion p strong { color: #ff8080; }
+
+    /* ── código ── */
+    pre {
+      font-family: 'JetBrains Mono', 'Courier New', monospace;
+      font-size: 24px;
+      line-height: 1.7;
+      color: #d0d0d0;
+      white-space: pre;
+      background: #0d1117;
+      border-radius: 14px;
+      padding: 24px 28px;
+      overflow: hidden;
+    }
+    .kw  { color: #ff7b72; }
+    .fn  { color: #d2a8ff; }
+    .str { color: #a5d6ff; }
+    .cm  { color: #7d8fa3; font-style: italic; }
+    .at  { color: #c4b5fd; }
+    .tp  { color: #79c0ff; }
+    .gn  { color: #3fb950; }
+    .hl  { color: #fcd34d; font-weight: 700; }
+
+    /* ── nova sintaxe @for ── */
+    .new-syntax {
+      background: #12102a;
+      border: 1px solid #2a2060;
+      border-radius: 14px;
+      padding: 22px 26px;
+      margin-top: 20px;
+    }
+    .new-syntax-label {
+      font-family: 'JetBrains Mono', 'Courier New', monospace;
+      font-size: 20px;
+      color: #c4b5fd;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 14px;
+    }
+    .new-syntax pre { background: #0b0918; font-size: 24px; padding: 20px 24px; }
+
+    .signals-note {
+      background: #1a0f2e;
+      border: 1px solid #3d2060;
+      border-radius: 10px;
+      padding: 16px 20px;
+      font-size: 24px;
+      color: #d8b4fe;
+      margin-top: 16px;
+      line-height: 1.55;
+    }
+
+    /* ── benchmark ── */
+    .bench-row {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      padding: 20px 0;
+    }
+    .bench-row + .bench-row { border-top: 1px solid #282828; }
+    .bench-icon { font-size: 42px; flex-shrink: 0; }
+    .bench-name { font-size: 28px; color: #b0b0b0; width: 220px; flex-shrink: 0; }
+    .bar-wrap { flex: 1; background: #282828; border-radius: 10px; height: 26px; overflow: hidden; }
+    .bar { height: 100%; border-radius: 10px; }
+    .bar.no-track   { width: 100%; background: linear-gradient(90deg, #dc2626, #f87171); }
+    .bar.with-track { width: 15%;  background: linear-gradient(90deg, #16a34a, #34d399); }
+    .bench-val {
+      font-family: 'JetBrains Mono', 'Courier New', monospace;
+      font-size: 28px;
+      width: 190px;
+      text-align: right;
+      font-weight: 700;
+    }
+    .bench-val.bad  { color: #ff8080; }
+    .bench-val.good { color: #4ade9e; }
+
+    /* ── highlight box ── */
+    .highlight-box {
+      background: #1a1200;
+      border: 1px solid #4a3200;
+      border-left: 5px solid #fbbf24;
+      border-radius: 0 14px 14px 0;
+      padding: 22px 26px;
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+    }
+    .highlight-box .icon { font-size: 38px; flex-shrink: 0; margin-top: 4px; }
+    .highlight-box p { font-size: 28px; color: #c0c0c0; line-height: 1.65; }
+    .highlight-box p strong { color: #fcd34d; }
+    .highlight-box p em { color: #c4b5fd; font-style: normal; }
+
+    /* ── CTA ── */
+    .cta {
+      background: #141414;
+      border: 1px solid #2a2a2a;
+      border-radius: 16px;
+      padding: 26px 30px;
+      text-align: center;
+    }
+    .cta p { font-size: 28px; color: #b8b8b8; line-height: 1.7; }
+    .cta p strong { color: #ebebeb; }
+    .cta p em { color: #ff8080; font-style: normal; }
+
+    /* ── footer ── */
+    .footer {
+      margin-top: auto;
+      padding-top: 22px;
+      border-top: 1px solid #222;
+      display: flex;
+      justify-content: flex-end;
+    }
+    .author { font-size: 22px; color: #909090; }
+    .author strong { color: #c8c8c8; }
+
+    /* ── print ── */
+    @media print {
+      * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+      @page { size: 1080px 1350px; margin: 0; }
+      html, body { background: #0a0a0a; gap: 0; padding: 0; }
+      .slide { page-break-after: always; break-after: page; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ══════ SLIDE 1 — O Problema ══════ -->
+<div class="slide">
+  <div class="window">
+    <div class="titlebar">
+      <div class="dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div>
+      <span class="titlebar-label">angular — trackBy</span>
+      <span class="slide-badge">1 / 4</span>
+    </div>
+    <div class="content">
+      <p class="headline">TrackBy no<br><em>Angular</em></p>
+      <p class="subtitle">O detalhe que destrói a performance<br>de listas silenciosamente</p>
+
+      <p class="section-label">❌ Sem trackBy</p>
+      <div class="panel">
+        <div class="items-row">
+          <div class="item red">Item A</div>
+          <div class="item red">Item B</div>
+          <div class="item red">Item C</div>
+        </div>
+        <div class="arrow-txt">↓ API retorna novo array — mesmo conteúdo</div>
+        <div class="items-row">
+          <div class="item red">Item A ♻</div>
+          <div class="item red">Item B ♻</div>
+          <div class="item red">Item C ♻</div>
+        </div>
+        <div class="legend">
+          <div class="leg"><div class="leg-dot" style="background:#ff8080"></div>destruído e recriado</div>
+          <div class="leg"><div class="leg-dot" style="background:#4ade9e"></div>reutilizado (com trackBy)</div>
+        </div>
+      </div>
+
+      <div class="callout">
+        <p>O Angular compara <strong>referências de memória</strong>. Um array novo da API é um objeto novo — mesmo JSON idêntico, para o Angular tudo mudou.</p>
+      </div>
+
+      <div class="footer">
+        <span class="author">by <strong>Walteann Costa</strong></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════ SLIDE 2 — Estado Local ══════ -->
+<div class="slide">
+  <div class="window">
+    <div class="titlebar">
+      <div class="dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div>
+      <span class="titlebar-label">angular — trackBy</span>
+      <span class="slide-badge">2 / 4</span>
+    </div>
+    <div class="content">
+      <p class="headline">O que você<br>perde sem<br><em>trackBy</em></p>
+
+      <p class="section-label">Estado local destruído a cada resposta HTTP</p>
+      <div class="state-box">
+        <div class="state-box-title">⚠️ Tudo isso some ao recriar o DOM</div>
+        <div class="state-items">
+          <div class="state-item">
+            <span class="state-item-icon">☑️</span>
+            <div class="state-item-text">
+              <strong>Checkboxes desmarcados</strong>
+              <span>Usuário marcou 5 itens — após poll, voltam ao estado inicial.</span>
+            </div>
+          </div>
+          <div class="state-item">
+            <span class="state-item-icon">📋</span>
+            <div class="state-item-text">
+              <strong>Dropdowns fecham sozinhos</strong>
+              <span>Select aberto é destruído com o DOM e fecha sem aviso.</span>
+            </div>
+          </div>
+          <div class="state-item">
+            <span class="state-item-icon">✏️</span>
+            <div class="state-item-text">
+              <strong>Inputs perdem foco e valor</strong>
+              <span>Texto digitado some quando o nó é recriado.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer">
+        <span class="author">by <strong>Walteann Costa</strong></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════ SLIDE 3 — Como Corrigir ══════ -->
+<div class="slide">
+  <div class="window">
+    <div class="titlebar">
+      <div class="dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div>
+      <span class="titlebar-label">angular — trackBy</span>
+      <span class="slide-badge">3 / 4</span>
+    </div>
+    <div class="content">
+      <p class="headline">Como<br>corrigir</p>
+      <p class="subtitle">*ngFor legado e @for moderno</p>
+
+      <p class="section-label">*ngFor — legado</p>
+      <pre><span class="cm">&lt;!-- ❌ sem track — recria tudo --&gt;</span>
+&lt;li <span class="at">*ngFor</span>=<span class="str">"let item of items"</span>&gt;...&lt;/li&gt;
+
+<span class="cm">&lt;!-- ✅ com trackBy --&gt;</span>
+&lt;li <span class="at">*ngFor</span>=<span class="str">"let item of items;
+       <span class="gn">trackBy: trackById</span>"</span>&gt;...&lt;/li&gt;</pre>
+
+      <div class="new-syntax">
+        <div class="new-syntax-label">✨ Angular 17+ — @for (track obrigatório)</div>
+        <pre><span class="at">@for</span> (item <span class="kw">of</span> items; <span class="hl">track item.id</span>) {
+  &lt;li&gt;{{ item.name }}&lt;/li&gt;
+}</pre>
+        <div class="signals-note">
+          ⚡ Com <strong>Signal Inputs</strong>, o @for rastreia dependências de forma granular — performance máxima.
+        </div>
+      </div>
+
+      <div class="footer">
+        <span class="author">by <strong>Walteann Costa</strong></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════ SLIDE 4 — Impacto Real ══════ -->
+<div class="slide">
+  <div class="window">
+    <div class="titlebar">
+      <div class="dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div>
+      <span class="titlebar-label">angular — trackBy</span>
+      <span class="slide-badge">4 / 4</span>
+    </div>
+    <div class="content">
+      <p class="headline">Impacto real —<br><em>200 itens</em>,<br>1 muda</p>
+
+      <p class="section-label">Re-renders por requisição HTTP</p>
+      <div class="panel">
+        <div class="bench-row">
+          <span class="bench-icon">🐢</span>
+          <span class="bench-name">Sem trackBy</span>
+          <div class="bar-wrap"><div class="bar no-track"></div></div>
+          <span class="bench-val bad">200 re-renders</span>
+        </div>
+        <div class="bench-row">
+          <span class="bench-icon">🚀</span>
+          <span class="bench-name">Com trackBy</span>
+          <div class="bar-wrap"><div class="bar with-track"></div></div>
+          <span class="bench-val good">1 re-render</span>
+        </div>
+      </div>
+
+      <div class="highlight-box" style="margin-top: 24px;">
+        <span class="icon">⚠️</span>
+        <p>No <em>@for</em> do Angular 17+, <strong>track é obrigatório em nível de compilador</strong>. Você literalmente não compila sem ele.</p>
+      </div>
+
+      <div class="cta" style="margin-top: 24px;">
+        <p>Já viu <em>checkboxes desmarcando sozinhos</em>?<br>Esse era o <strong>trackBy faltando</strong>.<br>Comenta aqui embaixo 👇</p>
+      </div>
+
+      <div class="footer">
+        <span class="author">by <strong>Walteann Costa</strong></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

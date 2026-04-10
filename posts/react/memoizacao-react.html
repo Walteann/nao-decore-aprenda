@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Memoização no React</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: #0f0f0f; display: flex; justify-content: center; align-items: center; min-height: 100vh; font-family: 'Menlo','Monaco','Courier New',monospace; padding: 40px 20px; }
+    .window { width: 100%; max-width: 680px; background: #1e1e1e; border-radius: 12px; overflow: hidden; box-shadow: 0 30px 80px rgba(0,0,0,.8); border: 1px solid #333; }
+    .titlebar { background: #2d2d2d; padding: 14px 18px; display: flex; align-items: center; gap: 8px; border-bottom: 1px solid #3a3a3a; }
+    .dot { width: 13px; height: 13px; border-radius: 50%; }
+    .dot-red { background: #ff5f57; } .dot-yellow { background: #febc2e; } .dot-green { background: #28c840; }
+    .titlebar-label { margin-left: 12px; color: #6b6b6b; font-size: 13px; }
+    .content { padding: 28px 32px 36px; }
+    .headline { color: #e2e2e2; font-size: 15px; font-weight: bold; margin-bottom: 20px; }
+    .headline span { color: #61dafb; }
+    .section-title { color: #6b6b6b; font-size: 11px; text-transform: uppercase; letter-spacing: 1.2px; margin-bottom: 10px; margin-top: 22px; }
+    .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+    .card { background: #252525; border: 1px solid #333; border-radius: 8px; padding: 14px 16px; }
+    .card-title { font-size: 12px; font-weight: bold; color: #61dafb; margin-bottom: 8px; }
+    .card-desc { font-size: 11px; color: #9ca3af; line-height: 1.6; margin-bottom: 10px; }
+    .use { font-size: 11px; color: #34d399; display: flex; gap: 6px; padding: 3px 0; }
+    .avoid { font-size: 11px; color: #f87171; display: flex; gap: 6px; padding: 3px 0; }
+    .code-block { background: #0d1117; border: 1px solid #30363d; border-radius: 8px; padding: 14px 18px; }
+    .code-label { font-size: 10px; color: #6b6b6b; margin-bottom: 8px; text-transform: uppercase; }
+    pre { font-size: 12px; line-height: 1.7; color: #e2e2e2; white-space: pre-wrap; }
+    .kw { color: #ff7b72; } .fn { color: #d2a8ff; } .str { color: #a5d6ff; } .cm { color: #8b949e; }
+    .conclusion { background: #252525; border-left: 3px solid #61dafb; border-radius: 0 8px 8px 0; padding: 14px 16px; }
+    .conclusion p { font-size: 12px; color: #9ca3af; line-height: 1.7; }
+    .conclusion p strong { color: #61dafb; }
+    .footer { margin-top: 24px; padding-top: 18px; border-top: 1px solid #2e2e2e; display: flex; justify-content: space-between; align-items: center; }
+    .tags { display: flex; flex-wrap: wrap; gap: 8px; }
+    .tag { font-size: 11px; color: #61dafb; background: #0d2233; padding: 3px 9px; border-radius: 4px; }
+    .author { font-size: 11px; color: #4b5563; }
+    a.back { display: inline-block; margin-bottom: 16px; color: #61dafb; font-size: 12px; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="window">
+    <div class="titlebar">
+      <div class="dot dot-red"></div><div class="dot dot-yellow"></div><div class="dot dot-green"></div>
+      <span class="titlebar-label">terminal — zsh</span>
+    </div>
+    <div class="content">
+      <a class="back" href="../../index.html">← voltar ao índice</a>
+      <p class="headline">Memoização no <span>React</span> — quando usar e quando evitar</p>
+
+      <p class="section-title">as 3 ferramentas</p>
+      <div class="grid3">
+        <div class="card">
+          <div class="card-title">memo()</div>
+          <div class="card-desc">Evita re-render de componente filho quando as props não mudaram</div>
+          <div class="use">✓ listas longas</div>
+          <div class="use">✓ componente caro</div>
+          <div class="avoid">✗ componente simples</div>
+        </div>
+        <div class="card">
+          <div class="card-title">useMemo()</div>
+          <div class="card-desc">Memoriza resultado de cálculo pesado entre renders</div>
+          <div class="use">✓ filtros/sorts grandes</div>
+          <div class="use">✓ derivações caras</div>
+          <div class="avoid">✗ cálculos simples</div>
+        </div>
+        <div class="card">
+          <div class="card-title">useCallback()</div>
+          <div class="card-desc">Mantém referência estável de função entre renders</div>
+          <div class="use">✓ prop de componente memo</div>
+          <div class="use">✓ dep de useEffect</div>
+          <div class="avoid">✗ funções inline simples</div>
+        </div>
+      </div>
+
+      <p class="section-title">erro clássico — memoizar demais</p>
+      <div class="code-block">
+        <div class="code-label">❌ desnecessário</div>
+        <pre><span class="cm">// re-render não é problema aqui — componente é trivial</span>
+<span class="kw">const</span> Label = <span class="fn">memo</span>(({ text }) => &lt;span&gt;{text}&lt;/span&gt;)
+
+<span class="cm">// cálculo de milissegundos, não precisa de cache</span>
+<span class="kw">const</span> double = <span class="fn">useMemo</span>(() => value * <span class="str">2</span>, [value])</pre>
+      </div>
+
+      <div class="code-block" style="margin-top:10px">
+        <div class="code-label">✅ faz sentido</div>
+        <pre><span class="cm">// filtra lista de 10k itens a cada digitação</span>
+<span class="kw">const</span> filtered = <span class="fn">useMemo</span>(
+  () => items.<span class="fn">filter</span>(i => i.name.<span class="fn">includes</span>(search)),
+  [items, search]
+)</pre>
+      </div>
+
+      <p class="section-title">conclusão</p>
+      <div class="conclusion">
+        <p>Memoização tem custo: memória extra + comparação de dependências a cada render. <strong>Meça antes de otimizar</strong> — use o React DevTools Profiler. O erro mais comum não é falta de memo, é <strong>excesso de memo em lugares errados</strong>.</p>
+      </div>
+
+      <div class="footer">
+        <div class="tags"><span class="tag">#react</span><span class="tag">#frontend</span><span class="tag">#performance</span><span class="tag">#javascript</span></div>
+        <span class="author">linkedin post</span>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

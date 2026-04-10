@@ -1,0 +1,1601 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Clean Code no Frontend</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Inter:wght@400;600;700;800&display=swap');
+
+    body {
+      background: #050811;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 48px;
+      padding: 48px 0 80px;
+      font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+    }
+
+    .slide {
+      width: 1080px;
+      height: 1350px;
+      background: #0a0e17;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .window {
+      width: 984px;
+      height: 1262px;
+      background: #0e1423;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1px solid #1c263c;
+      box-shadow: 0 32px 80px rgba(0,0,0,.9);
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ── titlebar ── */
+    .titlebar {
+      background: #131b2f;
+      padding: 0 32px;
+      height: 70px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
+      border-bottom: 1px solid #1c263c;
+      justify-content: space-between;
+    }
+    .dots { display: flex; gap: 10px; }
+    .dot { width: 18px; height: 18px; border-radius: 50%; }
+    .dot-r { background: #ff5f57; }
+    .dot-y { background: #febc2e; }
+    .dot-g { background: #28c840; }
+    .slide-badge {
+      font-family: 'JetBrains Mono', 'Courier New', monospace;
+      font-size: 20px;
+      color: #64748b;
+      background: #0a0e17;
+      border: 1px solid #1c263c;
+      padding: 5px 16px;
+      border-radius: 20px;
+    }
+
+    /* ── content ── */
+    .content {
+      padding: 44px 52px 40px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* ── tipografia ── */
+    .headline {
+      color: #f1f5f9;
+      font-size: 80px;
+      font-weight: 800;
+      line-height: 1.15;
+      margin-bottom: 30px;
+      letter-spacing: -1px;
+    }
+
+    .subtitle {
+      font-size: 36px;
+      color: #94a3b8;
+      line-height: 1.45;
+      margin-bottom: 32px;
+      font-weight: 700;
+    }
+
+    /* ── Cores Clean Code Pilares ── */
+    .color-name { color: #32ade6; }
+    .border-name { border-left-color: #32ade6 !important; }
+    .badge-name { background: rgba(50, 173, 230, 0.15); color: #32ade6; border: 1px solid rgba(50, 173, 230, 0.3); }
+
+    .color-func { color: #32d74b; }
+    .border-func { border-left-color: #32d74b !important; }
+    .badge-func { background: rgba(50, 215, 75, 0.15); color: #32d74b; border: 1px solid rgba(50, 215, 75, 0.3); }
+
+    .color-comm { color: #ffd60a; }
+    .border-comm { border-left-color: #ffd60a !important; }
+    .badge-comm { background: rgba(255, 214, 10, 0.15); color: #ffd60a; border: 1px solid rgba(255, 214, 10, 0.3); }
+
+    .color-stru { color: #ff9500; }
+    .border-stru { border-left-color: #ff9500 !important; }
+    .badge-stru { background: rgba(255, 149, 0, 0.15); color: #ff9500; border: 1px solid rgba(255, 149, 0, 0.3); }
+
+    .color-logic { color: #ff3b30; }
+    .border-logic { border-left-color: #ff3b30 !important; }
+    .badge-logic { background: rgba(255, 59, 48, 0.15); color: #ff3b30; border: 1px solid rgba(255, 59, 48, 0.3); }
+
+    .color-dry { color: #bf5af2; }
+    .border-dry { border-left-color: #bf5af2 !important; }
+    .badge-dry { background: rgba(191, 90, 242, 0.15); color: #bf5af2; border: 1px solid rgba(191, 90, 242, 0.3); }
+
+    .color-err { color: #ff2d55; }
+    .border-err { border-left-color: #ff2d55 !important; }
+    .badge-err { background: rgba(255, 45, 85, 0.15); color: #ff2d55; border: 1px solid rgba(255, 45, 85, 0.3); }
+
+    .color-data { color: #5e5ce6; }
+    .border-data { border-left-color: #5e5ce6 !important; }
+    .badge-data { background: rgba(94, 92, 230, 0.15); color: #5e5ce6; border: 1px solid rgba(94, 92, 230, 0.3); }
+
+    .badge {
+      display: inline-block;
+      padding: 8px 16px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 20px;
+      font-family: 'JetBrains Mono', monospace;
+      margin-bottom: 24px;
+    }
+
+    /* ── blocos principais ── */
+    .text-block {
+      background: #131b2f;
+      border: 1px solid #1c263c;
+      border-left: 4px solid #1c263c;
+      border-radius: 0 12px 12px 0;
+      padding: 24px 28px;
+      margin-bottom: 24px;
+    }
+    .text-block.no-border {
+      border-left: 1px solid #1c263c;
+      border-radius: 12px;
+    }
+    .text-block p { font-size: 28px; color: #cbd5e1; line-height: 1.6; }
+    .text-block p strong { color: #f1f5f9; }
+
+    /* ── Bloco Exemplo ── */
+    .example-box {
+      background: #131b2f;
+      border: 1px solid #1c263c;
+      border-left: 6px solid #1c263c;
+      border-radius: 12px;
+      padding: 20px 24px;
+      margin-bottom: 14px;
+    }
+    .example-box .ex-title {
+      font-family: 'JetBrains Mono', 'Courier New', monospace;
+      font-size: 22px;
+      font-weight: 700;
+      margin-bottom: 10px;
+      letter-spacing: -0.5px;
+    }
+    .example-box p { font-size: 20px; color: #cbd5e1; line-height: 1.5; margin-bottom: 0px; }
+
+    /* ── code blocks ── */
+    .code-block {
+      background: #0d1117;
+      border: 1px solid #30363d;
+      border-radius: 12px;
+      padding: 16px 24px;
+      margin-bottom: 14px;
+      font-family: 'JetBrains Mono', 'Courier New', monospace;
+      font-size: 19px;
+      color: #c9d1d9;
+      overflow-x: hidden;
+      white-space: pre-wrap;
+      word-break: break-word;
+      line-height: 1.5;
+      box-shadow: inset 0 0 16px rgba(0,0,0,0.5);
+    }
+    .code-block::-webkit-scrollbar { display: none; }
+    .code-block .keyword { color: #ff7b72; }
+    .code-block .class { color: #d2a8ff; }
+    .code-block .string { color: #a5d6ff; }
+    .code-block .comment { color: #8b949e; font-style: italic; }
+    .code-block .decorator { color: #79c0ff; }
+    .code-block .tag { color: #7ee787; }
+    .code-block .func { color: #d2a8ff; }
+
+    /* ── Bloco O PORQUÊ ── */
+    .why-box {
+      background: rgba(19, 27, 47, 0.4);
+      border: 1px dashed #30363d;
+      border-radius: 12px;
+      padding: 18px 24px;
+      margin-top: 4px;
+      margin-bottom: 16px;
+      position: relative;
+    }
+    .why-box::before {
+      content: '';
+      position: absolute;
+      top: -1px; left: -1px; bottom: -1px; width: 6px;
+      border-radius: 12px 0 0 12px;
+    }
+    
+    .why-box.name::before { background: #32ade6; }
+    .why-box.func::before { background: #32d74b; }
+    .why-box.comm::before { background: #ffd60a; }
+    .why-box.stru::before { background: #ff9500; }
+    .why-box.logic::before { background: #ff3b30; }
+    .why-box.dry::before { background: #bf5af2; }
+    .why-box.err::before { background: #ff2d55; }
+    .why-box.data::before { background: #5e5ce6; }
+    
+    .why-box .why-title {
+      font-family: 'JetBrains Mono', 'Courier New', monospace;
+      font-size: 22px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .why-box p { font-size: 20px; color: #94a3b8; line-height: 1.55; }
+    .why-box p strong { color: #f1f5f9; font-weight: 700; }
+
+    /* ── CTA ── */
+    .cta {
+      background: #0b101c;
+      border: 1px solid #28c840;
+      border-radius: 16px;
+      padding: 30px;
+      text-align: center;
+      margin-top: auto;
+      box-shadow: 0 0 30px rgba(40, 200, 64, 0.15);
+    }
+    .cta p { font-size: 28px; color: #94a3b8; line-height: 1.7; }
+    .cta p strong { color: #f1f5f9; }
+
+    /* ── footer ── */
+    .footer { margin-top: auto; padding-top: 22px; border-top: 1px solid #1c263c; display: flex; justify-content: flex-end; }
+    .author { font-size: 22px; color: #64748b; }
+    .author strong { color: #cbd5e1; }
+
+    /* ── print ── */
+    @media print {
+      * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+      @page { size: 1080px 1350px; margin: 0; }
+      html, body { background: #0a0e17; gap: 0; padding: 0; overflow: hidden; }
+      .slide { page-break-after: always; break-after: page; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- SLIDE 1: CAPA -->
+<div class="slide">
+  <div class="window">
+    <div class="titlebar">
+      <div class="dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div>
+      <span class="slide-badge">1 / 35</span>
+    </div>
+    <div class="content" style="padding: 0; background: #0e1423; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative;">
+      
+      <div style="position: absolute; top: -10%; left: -20%; width: 600px; height: 600px; background: rgba(50, 215, 75, 0.2); filter: blur(120px); border-radius: 50%; pointer-events: none;"></div>
+      <div style="position: absolute; bottom: -10%; right: -20%; width: 500px; height: 500px; background: rgba(50, 173, 230, 0.15); filter: blur(100px); border-radius: 50%; pointer-events: none;"></div>
+      
+      <div style="z-index: 10; text-align: center; width: 100%; padding: 60px;">
+        <h1 style="color: #f1f5f9; font-size: 96px; font-weight: 800; line-height: 1.1; margin-bottom: 40px; letter-spacing: -2px;">
+          CLEAN<br/><span style="color: #32d74b; text-shadow: 0 0 40px rgba(50, 215, 75, 0.4);">CODE</span>
+        </h1>
+        
+        <h2 style="color: #94a3b8; font-size: 40px; font-weight: 600; line-height: 1.3; margin-bottom: 60px;">
+          O guia pragmático pros devs<br/>Frontend não passarem vergonha.
+        </h2>
+        
+        <div style="background: rgba(19, 27, 47, 0.8); border: 1px solid #1c263c; padding: 24px 40px; border-radius: 100px; display: inline-block; box-shadow: 0 20px 40px rgba(0,0,0,0.5); backdrop-filter: blur(10px);">
+          <h2 style="color: #cbd5e1; font-size: 28px; font-weight: 600; line-height: 1.4; margin: 0; font-family: 'JetBrains Mono', monospace;">
+            Série: Não decore. <strong style="color: #fff;">Aprenda no Código.</strong>
+          </h2>
+        </div>
+      </div>
+      
+      <div style="position: absolute; bottom: 40px; right: 52px;">
+        <span class="author">by <strong>Walteann Costa</strong></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 2: INTRODUÇÃO -->
+<div class="slide">
+  <div class="window">
+    <div class="titlebar">
+      <div class="dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div>
+      <span class="slide-badge">2 / 35</span>
+    </div>
+    <div class="content">
+      <p class="subtitle" style="color: #e2e8f0; margin-top: 40px;">Escrever pra máquina vs para humanos</p>
+      
+      <div class="text-block no-border">
+        <p>Qualquer um consegue escrever um código que o Computador ou o V8 Engine consiga compilar. A máquina não liga para nomes como <code>let x = 2;</code></p>
+      </div>
+      
+      <div class="text-block no-border">
+        <p>O problema é que <strong>Lemos código 10 VEZES mais do que escrevemos!</strong> O verdadeiro teste de um desenvolvedor Pleno/Senior é escrever códigos tão óbvios e límpidos que os colegas de equipe não precisem desvendar um "quebra-cabeças" para dar manutenção.</p>
+      </div>
+
+      <div class="text-block" style="border-left-color: #32d74b; margin-top: 20px;">
+        <p>Vamos dissecar agora os <strong>8 Pilares Radicais</strong> de Clean Code adaptados para o ambiente Front-end contemporâneo.</p>
+      </div>
+
+      <div class="footer">
+        <span class="author">by <strong>Walteann Costa</strong></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ─────────────────────────────────────────────── -->
+<!-- T1: NOMES -->
+<!-- ─────────────────────────────────────────────── -->
+<div class="slide">
+  <div class="window">
+    <div class="titlebar">
+      <div class="dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div>
+      <span class="slide-badge">3 / 35</span>
+    </div>
+    <div class="content">
+      <span class="badge badge-name">Pilar 1 - Nomes Significativos</span>
+      <p class="subtitle" style="color: #f1f5f9;">O fim dos acrônimos adivinháveis</p>
+      
+      <div class="text-block no-border">
+        <p>Segundo Bob Martin: <strong class="color-name">"O nome de uma variável ou função deve nos dizer por que ela existe, o que faz e como é usada."</strong>.</p>
+      </div>
+      
+      <div class="text-block border-name">
+        <p>Se um nome precisa de um comentário logo ao lado da declaração para você explicar o que de fato a mágica daquela Action faz, <strong class="color-name">o nome já falhou miseravelmente em sua missão!</strong></p>
+      </div>
+      
+      <div class="footer">
+        <span class="author">by <strong>Walteann Costa</strong></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- T1 Ex1 -->
+<div class="slide">
+  <div class="window">
+    <div class="titlebar">
+      <div class="dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div>
+      <span class="slide-badge">4 / 35</span>
+    </div>
+    <div class="content">
+      <p class="subtitle" style="margin-top: 5px; margin-bottom: 15px;"><span class="color-name">Nomes Significativos</span> - Exemplo 1 💻</p>
+
+      <div class="example-box border-name">
+        <div class="ex-title color-name">Variáveis Semânticas vs Adivinhação</div>
+        <p>O que evitar? Letras avulsas, listas purtadas e diminutivos criptografados.</p>
+      </div>
+
+      <div class="code-block"><span class="comment">// ❌ ERRADO: Uma semana depois você não lembrará o que é D.</span>
+<span class="keyword">const</span> d = 10; <span class="comment">// data de vencimento em dias?? dias?? meses??</span>
+
+<span class="keyword">let</span> ctn = 0;
+<span class="keyword">function</span> <span class="func">calc</span>(u, a) {
+  <span class="keyword">if</span> (u.age &gt; a) { ctn++; } <span class="comment">// u.a? u.age? u.amount?</span>
+}</div>
+
+      <div class="code-block" style="border-left: 4px solid #28c840;"><span class="comment">// ✅ CERTO: O nome da variável conta uma estória fluída</span>
+<span class="keyword">const</span> daysUntilExpiration = 10;
+
+<span class="keyword">let</span> activeUsersCount = 0;
+<span class="keyword">function</span> <span class="func">countEligibleUsers</span>(user, minimumAge) {
+  <span class="keyword">if</span> (user.age &gt; minimumAge) { activeUsersCount++; }
+}</div>
+
+      <div class="why-box name">
+        <div class="why-title color-name">💡 O Porquê evitar:</div>
+        <p>O "encurtamento preguiçoso" faz o seu cérebro e o da equipe rodarem ciclos de processamento mental para mapear memórias (Ex: O que era o <code>u</code> mesmo?). Código lê-se feito jornal, deve ser óbvio, pesquisável num Cmd+F e claro.</p>
+      </div>
+
+      <div class="footer" style="margin-top: auto;">
+        <span class="author">by <strong>Walteann Costa</strong></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- T1 Ex2 -->
+<div class="slide">
+  <div class="window">
+    <div class="titlebar">
+      <div class="dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div>
+      <span class="slide-badge">5 / 35</span>
+    </div>
+    <div class="content">
+      <p class="subtitle" style="margin-top: 5px; margin-bottom: 15px;"><span class="color-name">Nomes Significativos</span> - Exemplo 2 💻</p>
+
+      <div class="example-box border-name">
+        <div class="ex-title color-name">O Terror dos "Magic Numbers"</div>
+        <p>O que evitar? Hardcodar algoritmos complexos baseados em Inteiros literais cegos.</p>
+      </div>
+
+      <div class="code-block"><span class="comment">// ❌ ERRADO: O que diabos significa o número 86400000?</span>
+<span class="keyword">setTimeout</span>(() =&gt; {
+  <span class="func">logoutUser</span>();
+}, 86400000);
+
+<span class="keyword">if</span> (user.roleId === 4) { <span class="func">deleteDatabase</span>(); }</div>
+
+      <div class="code-block" style="border-left: 4px solid #28c840;"><span class="comment">// ✅ CERTO: Converta a matemática em Constantes Textuais Vivas!</span>
+<span class="keyword">const</span> MILLISECONDS_IN_A_DAY = 86400000;
+<span class="keyword">setTimeout</span>(() =&gt; {
+  <span class="func">logoutUser</span>();
+}, MILLISECONDS_IN_A_DAY);
+
+<span class="keyword">const</span> SYSTEM_MASTER_ROLE_ID = 4;
+<span class="keyword">if</span> (user.roleId === SYSTEM_MASTER_ROLE_ID) { ... }</div>
+
+      <div class="why-box name">
+        <div class="why-title color-name">💡 O Porquê evitar:</div>
+        <p>Números mágicos escondem o Domínio do negócio. Se futuramente a permissão "Master" mudar para o banco de número 5, alguém teria de fazer uma busca perigosa por todos os "números 4" soltos pela codebase inteira e correndo risco de causar estragos.</p>
+      </div>
+
+      <div class="footer" style="margin-top: auto;">
+        <span class="author">by <strong>Walteann Costa</strong></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- T1 Ex3 -->
+<div class="slide">
+  <div class="window">
+    <div class="titlebar">
+      <div class="dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div>
+      <span class="slide-badge">6 / 35</span>
+    </div>
+    <div class="content">
+      <p class="subtitle" style="margin-top: 5px; margin-bottom: 15px;"><span class="color-name">Nomes Significativos</span> - Exemplo 3 💻</p>
+
+      <div class="example-box border-name">
+        <div class="ex-title color-name">Boolean Arguments Flagging Sujo</div>
+        <p>O que evitar? Múltiplos parâmetros true/false mudando a função atirando para todo lado.</p>
+      </div>
+
+      <div class="code-block"><span class="comment">// ❌ ERRADO: Quem lê a chamada acha a lógica incompreensível.</span>
+<span class="comment">// O que são esses booleans na declaração File?</span>
+<span class="func">createFile</span>(<span class="string">'report.pdf'</span>, <span class="keyword">true</span>, <span class="keyword">false</span>);
+
+<span class="keyword">function</span> <span class="func">createFile</span>(name, isTemp, isEncrypted) { ... }</div>
+
+      <div class="code-block" style="border-left: 4px solid #28c840;"><span class="comment">// ✅ CERTO: Crie funções diferentes! Ou use Objetos nomeados.</span>
+<span class="func">createTempFile</span>(<span class="string">'report.pdf'</span>);
+<span class="func">createEncryptedFile</span>(<span class="string">'report.pdf'</span>);
+
+<span class="comment">// Ou se usar options num objeto (Destructuring Object):</span>
+<span class="func">createFile</span>(<span class="string">'report.pdf'</span>, { isTemp: <span class="keyword">true</span>, isEncrypted: <span class="keyword">false</span> });</div>
+
+      <div class="why-box name">
+        <div class="why-title color-name">💡 O Porquê evitar:</div>
+        <p>Aturar Flags booleanas soltas como argumento grita aos céus que a sua função faz mais de uma coisa dependendo do switch! Fora o inferno de leitura na invocação (Ninguém sabe o que o true significa sem usar Command+Click pra vasculhar a Type).</p>
+      </div>
+
+      <div class="footer" style="margin-top: auto;">
+        <span class="author">by <strong>Walteann Costa</strong></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ─────────────────────────────────────────────── -->
+<!-- T2: FUNÇÕES -->
+<!-- ─────────────────────────────────────────────── -->
+<div class="slide">
+  <div class="window">
+    <div class="titlebar">
+      <div class="dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div>
+      <span class="slide-badge">7 / 35</span>
+    </div>
+    <div class="content">
+      <span class="badge badge-func">Pilar 2 - Funções Focadas</span>
+      <p class="subtitle" style="color: #f1f5f9;">Pequenas, menores ainda e fazendo uma coisa.</p>
+      
+      <div class="text-block no-border">
+        <p>A teoria define: <strong class="color-func">"As funções devem ser pequenas. A segunda regra para funções é que elas devem ser menores ainda."</strong></p>
+      </div>
+      
+      <div class="text-block border-func">
+        <p>É insalubre rolar o Scroll do mouse por 400 linhas para ler o Método "ValidatePayment". Uma função deve ser um tijolo. Se ela está formatando moeda, validando erro, e enviando Toast Notification... ela virou um condomínio, não um tijolo!</p>
+      </div>
+
+      <div class="footer">
+        <span class="author">by <strong>Walteann Costa</strong></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- T2 Ex1 -->
+<div class="slide">
+  <div class="window">
+    <div class="titlebar">
+      <div class="dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div>
+      <span class="slide-badge">8 / 35</span>
+    </div>
+    <div class="content">
+      <p class="subtitle" style="margin-top: 5px; margin-bottom: 15px;"><span class="color-func">Funções</span> - Exemplo 1 💻</p>
+
+      <div class="example-box border-func">
+        <div class="ex-title color-func">O Código Flecha (Arrow Code) vs Early Returns</div>
+        <p>O que evitar? Alinhamentos de identação monstruosos encavalando sub-ifs seguidos.</p>
+      </div>
+
+      <div class="code-block"><span class="comment">// ❌ ERRADO: Identações piramidais impossíveis de acompanhar.</span>
+<span class="keyword">function</span> <span class="func">checkout</span>(user) {
+  <span class="keyword">if</span> (user) {
+    <span class="keyword">if</span> (user.isAuthenticated) {
+      <span class="keyword">if</span> (user.cart.length &gt; 0) {
+        <span class="comment">// Sucesso 4 abas para dentro...</span>
+      } <span class="keyword">else</span> { <span class="keyword">throw</span> <span class="keyword">new</span> Error(<span class="string">'Vazio'</span>) }
+    }
+  }
+}</div>
+
+      <div class="code-block" style="border-left: 4px solid #28c840;"><span class="comment">// ✅ CERTO: Inversão Guard-Clause (Bouncer Pattern).</span>
+<span class="keyword">function</span> <span class="func">checkout</span>(user) {
+  <span class="keyword">if</span> (!user || !user.isAuthenticated) <span class="keyword">return</span>;
+  <span class="keyword">if</span> (user.cart.length === 0) <span class="keyword">throw</span> <span class="keyword">new</span> Error(<span class="string">'Vazio'</span>);
+
+  <span class="comment">// Caminho Limpo Totalmente fora dos parênteses infernais!</span>
+  <span class="func">finishPayment</span>(user.cart);
+}</div>
+
+      <div class="why-box func">
+        <div class="why-title color-func">💡 O Porquê evitar:</div>
+        <p>Quanto mais fundo a indentação avança em colunas para a direita, gigantesca fica a carga cognitiva de manter a cadeia mental de negações de Ifs e Elses empilhados. O <strong>Early Return</strong> devolve o fluxo na cara do erro e despolui a linha principal!</p>
+      </div>
+
+      <div class="footer" style="margin-top: auto;">
+        <span class="author">by <strong>Walteann Costa</strong></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- T2 Ex2 -->
+<div class="slide">
+  <div class="window">
+    <div class="titlebar">
+      <div class="dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div>
+      <span class="slide-badge">9 / 35</span>
+    </div>
+    <div class="content">
+      <p class="subtitle" style="margin-top: 5px; margin-bottom: 15px;"><span class="color-func">Funções</span> - Exemplo 2 💻</p>
+
+      <div class="example-box border-func">
+        <div class="ex-title color-func">Listas Intermináveis de Parâmetros</div>
+        <p>O que evitar? Funções exigindo 4, 5 ou 6 argumentos posicionais quebrando ordens.</p>
+      </div>
+
+      <div class="code-block"><span class="comment">// ❌ ERRADO: Imagina chamar isso errando a posicão de uma Type</span>
+<span class="keyword">function</span> <span class="func">createUser</span>(name, age, email, role, avatar, status) {
+  <span class="comment">...</span>
+}
+
+<span class="comment">// O terror posicional (Erro ao preencher nulo fora de ordem):</span>
+<span class="func">createUser</span>(<span class="string">'Joao'</span>, 20, <span class="decorator">null</span>, <span class="string">'jo@c.co'</span>, <span class="string">'Admin'</span> <span class="string">...</span>);</div>
+
+      <div class="code-block" style="border-left: 4px solid #28c840;"><span class="comment">// ✅ CERTO: Acima de 2/3 parâmetros? Transforme em um Object.</span>
+<span class="keyword">function</span> <span class="func">createUser</span>(options: {
+  name: string;
+  age: number;
+  email: string;
+  role: string;
+}) { ... }
+
+<span class="comment">// Javascript seguro garantido pela chave, e sem ordem cega:</span>
+<span class="func">createUser</span>({ name: <span class="string">'Jo'</span>, role: <span class="string">'Admin'</span>, age: 20 <span class="string">...</span> });</div>
+
+      <div class="why-box func">
+        <div class="why-title color-func">💡 O Porquê evitar:</div>
+        <p>A ordem posicional quebra fácil! Funções engessadas com muitos parâmetros destroem os testes e obrigam você a pular furos com <code>undefined</code> na assinatura se um dia o campo número 3 deixar de ser obrigatório na plataforma.</p>
+      </div>
+
+      <div class="footer" style="margin-top: auto;">
+        <span class="author">by <strong>Walteann Costa</strong></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- T2 Ex3 -->
+<div class="slide">
+  <div class="window">
+    <div class="titlebar">
+      <div class="dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div>
+      <span class="slide-badge">10 / 35</span>
+    </div>
+    <div class="content">
+      <p class="subtitle" style="margin-top: 5px; margin-bottom: 15px;"><span class="color-func">Funções</span> - Exemplo 3 💻</p>
+
+      <div class="example-box border-func">
+        <div class="ex-title color-func">Do One Thing. Fazer Uma Única Coisa.</div>
+        <p>O que evitar? Misturar parsing gráfico, chamadas lógicas e validações no mesmo bloco.</p>
+      </div>
+
+      <div class="code-block"><span class="comment">// ❌ ERRADO: O Método é mentiroso, ele não faz só "Pagamento"!</span>
+<span class="keyword">function</span> <span class="func">processPay</span>(cart) {
+  <span class="keyword">if</span> (!cart.hasItems) <span class="keyword">throw new</span> Error(<span class="string">'Carrinho vazio!'</span>);
+  
+  <span class="keyword">const</span> taxes = cart.price * 0.1;           <span class="comment">// Calculou.</span>
+  <span class="class">Api</span>.post(<span class="string">'/pay'</span>, cart.price + taxes);     <span class="comment">// Enviou Servidor.</span>
+  <span class="class">DOM</span>.notify(<span class="string">'Enviado Email de Sucesso!'</span>);  <span class="comment">// Tocou na UI?!</span>
+}</div>
+
+      <div class="code-block" style="border-left: 4px solid #28c840;"><span class="comment">// ✅ CERTO: Abstração de Passos (Composing Blocks)</span>
+<span class="keyword">function</span> <span class="func">processPay</span>(cart) {
+  <span class="func">validateCart</span>(cart);
+  <span class="keyword">const</span> finalPrice = <span class="func">calculateTaxesFor</span>(cart.price);
+  
+  <span class="keyword">return</span> <span class="class">Api</span>.post(<span class="string">'/pay'</span>, finalPrice);
+}
+<span class="comment">// O componente fora daqui cuidará da UI e Alertas Notification.</span></div>
+
+      <div class="why-box func">
+        <div class="why-title color-func">💡 O Porquê evitar:</div>
+        <p>Se a sua lógica visual atrelou envios nativos de notificação da UI dentro de uma função de Matemática Tributária, testar isso requer instanciar O Sistema Inteiro Gráfico. Desacople! Funções utilitárias puras não manipulam DOM de surpresa!</p>
+      </div>
+
+      <div class="footer" style="margin-top: auto;">
+        <span class="author">by <strong>Walteann Costa</strong></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ─────────────────────────────────────────────── -->
+<!-- T3: COMENTÁRIOS -->
+<!-- ─────────────────────────────────────────────── -->
+<div class="slide">
+  <div class="window">
+    <div class="titlebar">
+      <div class="dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div>
+      <span class="slide-badge">11 / 35</span>
+    </div>
+    <div class="content">
+      <span class="badge badge-comm">Pilar 3 - Os Comentários</span>
+      <p class="subtitle" style="color: #f1f5f9;">Não comente o código ruim. Reescreva-o.</p>
+      
+      <div class="text-block no-border">
+        <p>A teoria define: <strong class="color-comm">"Qualquer comentário é, no fundo, uma falha de expressão na linguagem."</strong>.</p>
+      </div>
+      
+      <div class="text-block border-comm">
+        <p>Comentários MENTEM. O código muda ao longo dos anos, e desenvolvedores quase nunca lembram de atualizar a linha verde inútil do comentário. No fim, eles desacompanham a lógica e geram extrema confusão.</p>
+      </div>
+
+      <div class="footer">
+        <span class="author">by <strong>Walteann Costa</strong></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- T3 Ex 1 -->
+<div class="slide">
+  <div class="window">
+    <div class="titlebar">
+      <div class="dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div>
+      <span class="slide-badge">12 / 35</span>
+    </div>
+    <div class="content">
+      <p class="subtitle" style="margin-top: 5px; margin-bottom: 15px;"><span class="color-comm">Comentários</span> - Exemplo 1 💻</p>
+
+      <div class="example-box border-comm">
+        <div class="ex-title color-comm">Remendando Nomes Pífios</div>
+        <p>O que evitar? Escrever parágrafos explicar o que um IF horroroso significa.</p>
+      </div>
+
+      <div class="code-block"><span class="comment">// ❌ ERRADO: Usando comentários como muleta pra código bizarro</span>
+<span class="comment">// Verifica se a string contem flag X marcando que é corporativo</span>
+<span class="comment">// e verifica o dia da criação pra não bater no server de backup</span>
+<span class="keyword">if</span> (user.tags.includes(<span class="string">'X'</span>) && account.createdAt.getDay() !== 0) {
+  <span class="comment">...</span>
+}</div>
+
+      <div class="code-block" style="border-left: 4px solid #28c840;"><span class="comment">// ✅ CERTO: Funções semânticas destroem a necessidade das Muletas!</span>
+<span class="keyword">const</span> isCorporateCard = user.tags.includes(<span class="string">'X'</span>);
+<span class="keyword">const</span> isWorkingDay = account.createdAt.getDay() !== 0;
+
+<span class="keyword">if</span> (isCorporateCard && isWorkingDay) { 
+  <span class="comment">...</span> 
+}</div>
+
+      <div class="why-box comm">
+        <div class="why-title color-comm">💡 O Porquê evitar:</div>
+        <p>Ao invés de passar 2 minutos escrevendo um poema de Shakespeare detalhando o quanto de lixo matemático aquela condição faz... Basta extrair a verificação para uma constante nomeada! O leitor entenderá o IF intuitivamente de graça.</p>
+      </div>
+
+      <div class="footer" style="margin-top: auto;">
+        <span class="author">by <strong>Walteann Costa</strong></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- T3 Ex 2 -->
+<div class="slide">
+  <div class="window">
+    <div class="titlebar">
+      <div class="dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div>
+      <span class="slide-badge">13 / 35</span>
+    </div>
+    <div class="content">
+      <p class="subtitle" style="margin-top: 5px; margin-bottom: 15px;"><span class="color-comm">Comentários</span> - Exemplo 2 💻</p>
+
+      <div class="example-box border-comm">
+        <div class="ex-title color-comm">O cemitério de Código Morto/Zumbi</div>
+        <p>O que evitar? Deixar Blocos imensos "Comentados/Anulados" com medo de perder.</p>
+      </div>
+
+      <div class="code-block"><span class="comment">// ❌ ERRADO: O projeto virou um lixão obsoleto radioativo</span>
+<span class="keyword">function</span> <span class="func">fetchList</span>() {
+  <span class="comment">/* 
+   const legacyApi = new OlxLibSystemAdapter();
+   if (legacy) return fetchLegacy(); 
+   -- comentado em 2019 --
+  */</span>
+  <span class="keyword">return</span> <span class="func">newMethodList</span>();
+}</div>
+
+      <div class="code-block" style="border-left: 4px solid #28c840;"><span class="comment">// ✅ CERTO: Delete! Pressione Backspace sem nenhum dó.</span>
+<span class="keyword">function</span> <span class="func">fetchList</span>() {
+  <span class="keyword">return</span> <span class="func">newMethodList</span>();
+}
+
+<span class="comment">// Seu Git History / Blame tem o histórico congelado blindado no tempo.</span>
+<span class="comment">// Você não vai perder a pérola antiga!</span></div>
+
+      <div class="why-box comm">
+        <div class="why-title color-comm">💡 O Porquê evitar:</div>
+        <p>O "Deixa aí que posso precisar amanha" vai acumulando poeira nos repositórios criando um medo visual brutal em recém-contratados ("Isso aqui tá comentado mas é importante? Eu deleto?"). É puro Lixo! Controle de versão (Git) existe 100% pra isso.</p>
+      </div>
+
+      <div class="footer" style="margin-top: auto;">
+        <span class="author">by <strong>Walteann Costa</strong></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- T3 Ex 3 -->
+<div class="slide">
+  <div class="window">
+    <div class="titlebar">
+      <div class="dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div>
+      <span class="slide-badge">14 / 35</span>
+    </div>
+    <div class="content">
+      <p class="subtitle" style="margin-top: 5px; margin-bottom: 15px;"><span class="color-comm">Comentários</span> - Exemplo 3 💻</p>
+
+      <div class="example-box border-comm">
+        <div class="ex-title color-comm">Ruído Inútil Redundante (JSDoc Noise)</div>
+        <p>O que evitar? Gastar linhas coloridas descrevendo literalmente o óbvio visual.</p>
+      </div>
+
+      <div class="code-block"><span class="comment">// ❌ ERRADO: Descrevendo o que os Types Estritos já me disseram</span>
+<span class="comment">/**
+ * Pega o Id
+ * @param {string} id - a String ID recebida
+ * @return {number} - retorna ID numero
+ */</span>
+<span class="keyword">function</span> <span class="func">getId</span>(id: string): number { <span class="keyword">return</span> <span class="keyword">Number</span>(id); }</div>
+
+      <div class="code-block" style="border-left: 4px solid #28c840;"><span class="comment">// ✅ CERTO: Comente apenas o "O PORQUÊ" Excepcional de certas tretas!</span>
+<span class="comment">// Workaround da BUG do Safari Mobile que perde o parse do Zero a Esquerda</span>
+<span class="keyword">function</span> <span class="func">parseUserId</span>(id: string): number { 
+   <span class="keyword">return</span> <span class="func">SafariEngineForceMath</span>(id); 
+}</div>
+
+      <div class="why-box comm">
+        <div class="why-title color-comm">💡 O Porquê evitar:</div>
+        <p>Escrever linhas mortas como <code>// Instancia usuario</code> em cima de um nítido <code>new User()</code> é poluição literária ruidosa inútil. Comentários Sadios existem única e exclusivamente para Explicar Motivações Ocultas (Ex: Razões de Negócio Exóticas ou Correções de Bug do Browser).</p>
+      </div>
+
+      <div class="footer" style="margin-top: auto;">
+        <span class="author">by <strong>Walteann Costa</strong></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ─────────────────────────────────────────────── -->
+<!-- T4: ESTRUTURA -->
+<!-- ─────────────────────────────────────────────── -->
+<div class="slide">
+  <div class="window">
+    <div class="titlebar">
+      <div class="dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div>
+      <span class="slide-badge">15 / 35</span>
+    </div>
+    <div class="content">
+      <span class="badge badge-stru">Pilar 4 - Formatação & Mutabilidade</span>
+      <p class="subtitle" style="color: #f1f5f9;">A organização limpa da vida dos dados</p>
+      
+      <div class="text-block no-border">
+        <p>A teoria define: <strong class="color-stru">"O código deve ser formatado como uma reportagem confiável que instigue leitura limpa de dependências e estados"</strong>.</p>
+      </div>
+      
+      <div class="text-block border-stru">
+        <p>Programadores inexperientes deixam rastros de variáveis flutuantes <code>let</code> serem assombradas por infinitas mutações lá por baixo da tela inteira, gerando Side-Effects caóticos. Preze por arquivos blindados em "Exports Limpos" e "Mutabilidade Zero"!</p>
+      </div>
+
+      <div class="footer">
+        <span class="author">by <strong>Walteann Costa</strong></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- T4 Ex 1 -->
+<div class="slide">
+  <div class="window">
+    <div class="titlebar">
+      <div class="dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div>
+      <span class="slide-badge">16 / 35</span>
+    </div>
+    <div class="content">
+      <p class="subtitle" style="margin-top: 5px; margin-bottom: 15px;"><span class="color-stru">Estrutura Front</span> - Exemplo 1 💻</p>
+
+      <div class="example-box border-stru">
+        <div class="ex-title color-stru">A praga silenciada das Variáveis Mutações (let/var)</div>
+        <p>O que evitar? Declarar estados fantasmas perdidos na montanha que sofrem Reassigneds.</p>
+      </div>
+
+      <div class="code-block"><span class="comment">// ❌ ERRADO: Rastrear de Onde um LET mudou de nome é torturante</span>
+<span class="keyword">let</span> taxAmount = 0;
+
+<span class="keyword">if</span> (userIsVIP) taxAmount = product.price * 0.05;
+<span class="keyword">else</span> <span class="keyword">if</span> (userIsGlobal) taxAmount = product.price * 0.12;
+<span class="keyword">else</span> taxAmount = product.price * 0.2;</div>
+
+      <div class="code-block" style="border-left: 4px solid #28c840;"><span class="comment">// ✅ CERTO: Constantes Absolutadas baseadas em Blocos Seguros Imediatos!</span>
+<span class="keyword">const</span> taxAmount = <span class="func">calculateTaxFor</span>(user.role, product.price);
+
+<span class="comment">// ⬇️ Onde a função fora dali é cristalina:</span>
+<span class="keyword">const</span> calcRules = { VIP: 0.05, GLOBAL: 0.12, DEFAULT: 0.2 };
+<span class="keyword">const</span> <span class="func">calculateTaxFor</span> = (role, price) =&gt;
+  price * (calcRules[role] ?? calcRules.DEFAULT);</div>
+
+      <div class="why-box stru">
+        <div class="why-title color-stru">💡 O Porquê evitar:</div>
+        <p>Quando você adota a diretriz sagrada de <strong>"Prefer Const Over Let",</strong> elimina bugs terríveis de colaterais, impedindo que partes do HTML/Componente recebam a string corrompida por acidente lá do final da leitura. Valores devem fluir e imobilizar!</p>
+      </div>
+
+      <div class="footer" style="margin-top: auto;">
+        <span class="author">by <strong>Walteann Costa</strong></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- T4 Ex 2 -->
+<div class="slide">
+  <div class="window">
+    <div class="titlebar">
+      <div class="dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div>
+      <span class="slide-badge">17 / 35</span>
+    </div>
+    <div class="content">
+      <p class="subtitle" style="margin-top: 5px; margin-bottom: 15px;"><span class="color-stru">Estrutura Front</span> - Exemplo 2 💻</p>
+
+      <div class="example-box border-stru">
+        <div class="ex-title color-stru">Spaghetti de Imports Infinitos (Hell paths)</div>
+        <p>O que evitar? Poluir a parte superior da classe com Diretórios caçados em ../../../..</p>
+      </div>
+
+      <div class="code-block"><span class="comment">// ❌ ERRADO: Assustador, ilegível, atrelado a caminhos mortos físicos</span>
+<span class="keyword">import</span> { UserDTO } <span class="keyword">from</span> <span class="string">'../../../../../core/data/user.dto'</span>;
+<span class="keyword">import</span> { AuthUtils } <span class="keyword">from</span> <span class="string">'../../../../../core/utils/auth'</span>;
+<span class="keyword">import</span> { Pipes } <span class="keyword">from</span> <span class="string">'../../../../../core/pipes/string.pipe'</span>;</div>
+
+      <div class="code-block" style="border-left: 4px solid #28c840;"><span class="comment">// ✅ CERTO: Path Aliases (TSConfig) + Index Barrels de Exportação Limpas!</span>
+<span class="comment">// O arquivo de destino centraliza em "export * from './user.dto'"</span>
+
+<span class="keyword">import</span> { UserDTO, AuthUtils, Pipes } <span class="keyword">from</span> <span class="string">'@App/Core'</span>;</div>
+
+      <div class="why-box stru">
+        <div class="why-title color-stru">💡 O Porquê evitar:</div>
+        <p>Estrutura limpa de importação é saúde mental. Path aliases blindados e Barrels reduzem 15 mil linhas de código em Refatorações grandes de realocações de pastas. O import mergulha na semântica real (Um módulo raiz) invés da hierarquia estúpida do seu Disco Local.</p>
+      </div>
+
+      <div class="footer" style="margin-top: auto;">
+        <span class="author">by <strong>Walteann Costa</strong></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- T4 Ex 3 -->
+<div class="slide">
+  <div class="window">
+    <div class="titlebar">
+      <div class="dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div>
+      <span class="slide-badge">18 / 35</span>
+    </div>
+    <div class="content">
+      <p class="subtitle" style="margin-top: 5px; margin-bottom: 15px;"><span class="color-stru">Estrutura Front</span> - Exemplo 3 💻</p>
+
+      <div class="example-box border-stru">
+        <div class="ex-title color-stru">Enjoos de Clumps e Obesidade de Arquivos (God Files)</div>
+        <p>O que evitar? Deixar Types, Interfaces, Constantes e Classes tudo no Component.</p>
+      </div>
+
+      <div class="code-block"><span class="comment">// ❌ ERRADO: Um amontoado insuportável no topo do "home.component.ts"</span>
+<span class="keyword">export interface</span> IHomeData { desc: string; }
+<span class="keyword">export const</span> TIMEOUT = 5000;
+<span class="keyword">export const</span> parseHome = () =&gt; ...
+
+<span class="decorator">@Component</span>({...})
+<span class="keyword">export class</span> <span class="class">HomeComp</span> { ... }</div>
+
+      <div class="code-block" style="border-left: 4px solid #28c840;"><span class="comment">// ✅ CERTO: Coesão! O Arquivo TS de Classe existe só pra Classe.</span>
+<span class="comment">// Types moram em "home.model.ts"</span>
+<span class="keyword">import</span> { IHomeData } <span class="keyword">from</span> <span class="string">'./models'</span>;
+
+<span class="comment">// Constants moram em "home.config.ts"</span>
+<span class="keyword">import</span> { HOME_CONFIG } <span class="keyword">from</span> <span class="string">'./config'</span>;</div>
+
+      <div class="why-box stru">
+        <div class="why-title color-stru">💡 O Porquê evitar:</div>
+        <p>Deixar Types vazarem dentro de classes causa Acoplamentos Cíclicos circulares (Módulo A chamando B que importa O Type dentro do arquivo de Classe de A)! Ao isolar as Contratações (Interfaces .models) em arquivos secos puros, o TS respira maravilhosamente bem!</p>
+      </div>
+
+      <div class="footer" style="margin-top: auto;">
+        <span class="author">by <strong>Walteann Costa</strong></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ─────────────────────────────────────────────── -->
+<!-- T5: CONDICIONAIS -->
+<!-- ─────────────────────────────────────────────── -->
+<div class="slide">
+  <div class="window">
+    <div class="titlebar">
+      <div class="dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div>
+      <span class="slide-badge">19 / 35</span>
+    </div>
+    <div class="content">
+      <span class="badge badge-logic">Pilar 5 - Lógica & Condicionais</span>
+      <p class="subtitle" style="color: #f1f5f9;">A raiz dos Bugs: Ifs enjaulados sujos.</p>
+      
+      <div class="text-block no-border">
+        <p>A teoria define: <strong class="color-logic">"O cérebro tem extrema dificuldade em parsear cadeias duplas negativas ou engarrafar lógicas polinomiais de Switches em métodos focados."</strong>.</p>
+      </div>
+      
+      <div class="text-block border-logic">
+        <p>A complexidade Ciclomática (números pesados de Switches, whiles, ifs enfiados juntos) é o que mais envelhece o código legado. Domar as Condicionais convertendo lógicas bizarras em Mapas Diccionários fluidos é o supra-sumo do Clean-Code Dinâmico!</p>
+      </div>
+
+      <div class="footer">
+        <span class="author">by <strong>Walteann Costa</strong></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- T5 Ex 1 -->
+<div class="slide">
+  <div class="window">
+    <div class="titlebar">
+      <div class="dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div>
+      <span class="slide-badge">20 / 35</span>
+    </div>
+    <div class="content">
+      <p class="subtitle" style="margin-top: 5px; margin-bottom: 15px;"><span class="color-logic">Condicionais e Lógica</span> - Exemplo 1 💻</p>
+
+      <div class="example-box border-logic">
+        <div class="ex-title color-logic">Ifs Negativos com Duplos Negativos Exóticos</div>
+        <p>O que evitar? Obrigar o cérebro a inverter significados toda hora.</p>
+      </div>
+
+      <div class="code-block"><span class="comment">// ❌ ERRADO: Inversões semânticas dão um no no Cérebro</span>
+<span class="keyword">function</span> <span class="func">isNotVerifiedUser</span>(user) { <span class="keyword">return</span> !user.verified; }
+
+<span class="comment">// Leia isso em voz alta: Se não (não for um usuário verificado)...</span>
+<span class="keyword">if</span> (!<span class="func">isNotVerifiedUser</span>(user)) {
+   <span class="comment">...</span>
+}</div>
+
+      <div class="code-block" style="border-left: 4px solid #28c840;"><span class="comment">// ✅ CERTO: Nomes Positivos sempre dominam a cadeia natural!</span>
+<span class="keyword">function</span> <span class="func">isVerified</span>(user) { <span class="keyword">return</span> user.verified === <span class="keyword">true</span>; }
+
+<span class="keyword">if</span> (<span class="func">isVerified</span>(user)) {
+   <span class="comment">// Entendido na primeira batida de olho, leitura humana!</span>
+}</div>
+
+      <div class="why-box logic">
+        <div class="why-title color-logic">💡 O Porquê evitar:</div>
+        <p>Na Programação Dinâmica, um <code>Boolean Negativo</code> acompanhado de um operador <code>NOT (!)</code> soa torturante (se 'Não for Inválido' então faça). Escrever funções puramente positivas garantem a harmonia da conversação com a leitura e diminui bugs bestiais por deslizes de acentos.</p>
+      </div>
+
+      <div class="footer" style="margin-top: auto;">
+        <span class="author">by <strong>Walteann Costa</strong></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- T5 Ex 2 -->
+<div class="slide">
+  <div class="window">
+    <div class="titlebar">
+      <div class="dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div>
+      <span class="slide-badge">21 / 35</span>
+    </div>
+    <div class="content">
+      <p class="subtitle" style="margin-top: 5px; margin-bottom: 15px;"><span class="color-logic">Condicionais e Lógica</span> - Exemplo 2 💻</p>
+
+      <div class="example-box border-logic">
+        <div class="ex-title color-logic">Condicionais de Múltiplos AND/OR no View Code</div>
+        <p>O que evitar? Jogar expressões matemáticas abertas no meio da execução.</p>
+      </div>
+
+      <div class="code-block"><span class="comment">// ❌ ERRADO: Carga Cognitiva de parsear as regras ao vivo.</span>
+<span class="keyword">if</span> (user.country === <span class="string">'BR'</span> && user.age &gt; 18 && user.doc !== <span class="decorator">null</span>) {
+  <span class="func">enablePremiumGate</span>();
+}</div>
+
+      <div class="code-block" style="border-left: 4px solid #28c840;"><span class="comment">// ✅ CERTO: Encapsule a Expressão inteira que dê vida na Semântica!</span>
+<span class="comment">// O Domínio e as Regras ficam blindadas na Constante Avaliadora! </span>
+<span class="keyword">const</span> isAbleToBuyPremium = 
+  user.country === <span class="string">'BR'</span> && user.age &gt; 18 && !!user.doc;
+
+<span class="keyword">if</span> (isAbleToBuyPremium) {
+  <span class="func">enablePremiumGate</span>();
+}</div>
+
+      <div class="why-box logic">
+        <div class="why-title color-logic">💡 O Porquê evitar:</div>
+        <p>Ao espalhar "ifs pelados gigantes" o leitor gasta 10 segundos entendendo os andares (&&) para no final não saber **o que aquele combo** realmente significa para os Negócios da Empresa. Encapsular a conta gigante numa Constante nomeada gera fluidez imediata à abstração e brilha forte!</p>
+      </div>
+
+      <div class="footer" style="margin-top: auto;">
+        <span class="author">by <strong>Walteann Costa</strong></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- T5 Ex 3 -->
+<div class="slide">
+  <div class="window">
+    <div class="titlebar">
+      <div class="dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div>
+      <span class="slide-badge">22 / 35</span>
+    </div>
+    <div class="content">
+      <p class="subtitle" style="margin-top: 5px; margin-bottom: 15px;"><span class="color-logic">Condicionais e Lógica</span> - Exemplo 3 💻</p>
+
+      <div class="example-box border-logic">
+        <div class="ex-title color-logic">Switch Statements Infinitos espalhados sem Fim</div>
+        <p>O que evitar? Ficar repetindo Switches Case nas Views mudando ícones de Types.</p>
+      </div>
+
+      <div class="code-block"><span class="comment">// ❌ ERRADO: E se amanhã no projeto entrar um Animal novo? Crash!</span>
+<span class="keyword">function</span> <span class="func">getAnimalSound</span>(type) {
+  <span class="keyword">switch</span>(type) {
+    <span class="keyword">case</span> <span class="string">'Dog'</span>: <span class="keyword">return</span> <span class="string">'Au Au'</span>;
+    <span class="keyword">case</span> <span class="string">'Cat'</span>: <span class="keyword">return</span> <span class="string">'Miau'</span>;
+    <span class="keyword">case</span> <span class="string">'Bird'</span>: <span class="keyword">return</span> <span class="string">'Piu'</span>;
+  }
+}</div>
+
+      <div class="code-block" style="border-left: 4px solid #28c840;"><span class="comment">// ✅ CERTO: O Polimorfismo Bruto (Javascript Object Hash Maps).</span>
+<span class="keyword">const</span> animalSoundsStrategy = {
+  Dog: <span class="string">'Au Au'</span>,
+  Cat: <span class="string">'Miau'</span>,
+  Bird: <span class="string">'Piu'</span>,
+  <span class="keyword">default</span>: <span class="string">'Desconhecido'</span>
+};
+
+<span class="keyword">function</span> <span class="func">getAnimalSound</span>(type) {
+  <span class="keyword">return</span> animalSoundsStrategy[type] || animalSoundsStrategy.default;
+}</div>
+
+      <div class="why-box logic">
+        <div class="why-title color-logic">💡 O Porquê evitar:</div>
+        <p>O Switch-Case suja verticais brutais no Typescript. Substituí-los por Mapas de Chaves (Dictionary/Record Objects) isola as possibilidades Extensíveis do Sistema sem entupir funções de controles complexos, garantindo 100% de flexibilidade caso chaves venham do Back-End dinamicamente!</p>
+      </div>
+
+      <div class="footer" style="margin-top: auto;">
+        <span class="author">by <strong>Walteann Costa</strong></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ─────────────────────────────────────────────── -->
+<!-- T6: DRY E REPETIÇÃO -->
+<!-- ─────────────────────────────────────────────── -->
+<div class="slide">
+  <div class="window">
+    <div class="titlebar">
+      <div class="dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div>
+      <span class="slide-badge">23 / 35</span>
+    </div>
+    <div class="content">
+      <span class="badge badge-dry">Pilar 6 - DRY (Don't Repeat Yourself)</span>
+      <p class="subtitle" style="color: #f1f5f9;">O pesadelo do Ctrl+C Ctrl+V guiado a pressa.</p>
+      
+      <div class="text-block no-border">
+        <p>A teoria define: <strong class="color-dry">"Cada pedaço de conhecimento ou lógica de negócios deve ter uma, e apenas uma, representação autoritativa no sistema inteiro."</strong>.</p>
+      </div>
+      
+      <div class="text-block border-dry">
+        <p>O Programador Pragmatico abomina escrever a mesma equação de CSS ou TypeScript duas vezes. Se você precisa aplicar o mesmo efeito de UI em 3 telas copiando as Divs em todas ellas... você falhou em abstrair componentes. O retrabalho será letal!</p>
+      </div>
+
+      <div class="footer">
+        <span class="author">by <strong>Walteann Costa</strong></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- T6 Ex 1 -->
+<div class="slide">
+  <div class="window">
+    <div class="titlebar">
+      <div class="dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div>
+      <span class="slide-badge">24 / 35</span>
+    </div>
+    <div class="content">
+      <p class="subtitle" style="margin-top: 5px; margin-bottom: 15px;"><span class="color-dry">DRY / Repetição</span> - Exemplo 1 💻</p>
+
+      <div class="example-box border-dry">
+        <div class="ex-title color-dry">Camadas Visuais Copiadas sem Dó</div>
+        <p>O que evitar? Escrever a mesma Box de Notificação solta crua em cada Action File.</p>
+      </div>
+
+      <div class="code-block"><span class="comment">&lt;!-- ❌ ERRADO: Na Tela de Perfil, Pagamento e Carrinho tá socado isto --&gt;</span>
+&lt;<span class="tag">div</span> <span class="decorator">class</span>=<span class="string">"rounded-lg border bg-blue text-white p-4 drop-shadow"</span>&gt;
+  &lt;<span class="tag">h1</span>&gt;Atenção Usuário&lt;/<span class="tag">h1</span>&gt;
+  &lt;<span class="tag">p</span>&gt;Operação realizada.&lt;/<span class="tag">p</span>&gt;
+&lt;/<span class="tag">div</span>&gt;</div>
+
+      <div class="code-block" style="border-left: 4px solid #28c840;"><span class="comment">&lt;!-- ✅ CERTO: Componentizou uma Única Vez. A manutenção é Central! --&gt;</span>
+&lt;<span class="tag">app-alert-box</span> <span class="decorator">title</span>=<span class="string">"Atenção"</span> <span class="decorator">type</span>=<span class="string">"success"</span>&gt;
+  Operação realizada.
+&lt;/<span class="tag">app-alert-box</span>&gt;</div>
+
+      <div class="why-box dry">
+        <div class="why-title color-dry">💡 O Porquê evitar:</div>
+        <p>Se amanhã o Marketing decidir que a borda do Alert Box não é mais quadrada, é arredondada, e a cor mudou... Pagar desenvolvedores pra ficarem dando Localizar/Substituir em 80 telas do projeto buscando onde as <code>divs</code> estavam escondidas é um completo rasgo de dinheiro corporativo.</p>
+      </div>
+
+      <div class="footer" style="margin-top: auto;">
+        <span class="author">by <strong>Walteann Costa</strong></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- T6 Ex 2 -->
+<div class="slide">
+  <div class="window">
+    <div class="titlebar">
+      <div class="dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div>
+      <span class="slide-badge">25 / 35</span>
+    </div>
+    <div class="content">
+      <p class="subtitle" style="margin-top: 5px; margin-bottom: 15px;"><span class="color-dry">DRY / Repetição</span> - Exemplo 2 💻</p>
+
+      <div class="example-box border-dry">
+        <div class="ex-title color-dry">Magic Strings Mutantes</div>
+        <p>O que evitar? Atirar pedaços de textos soltos de chaves de API/Config pelo Type.</p>
+      </div>
+
+      <div class="code-block"><span class="comment">// ❌ ERRADO: A String flutua pelo sistema e quebra a cada Typo</span>
+<span class="class">localStorage</span>.setItem(<span class="string">'user_session_token'</span>, <span class="string">'abc'</span>);
+
+<span class="comment">// Outro componente recuperando e esbarrando numa telcla errada:</span>
+<span class="keyword">const</span> t = <span class="class">localStorage</span>.getItem(<span class="string">'user_sesion_token'</span>); <span class="comment">// Vai dar null!</span></div>
+
+      <div class="code-block" style="border-left: 4px solid #28c840;"><span class="comment">// ✅ CERTO: A CONSTANTE governa a String Mágica do App!</span>
+<span class="keyword">export const</span> LOCALS_KEYS = { SESSION: <span class="string">'user_session_token'</span> };
+
+<span class="comment">// Todos que gravam ou leem, obedecem à fonte central:</span>
+<span class="class">localStorage</span>.setItem(LOCALS_KEYS.SESSION, tk);</div>
+
+      <div class="why-box dry">
+        <div class="why-title color-dry">💡 O Porquê evitar:</div>
+        <p>Erros de digitação em Strings são impossíveis de serem "pegos" pelo compilador do Typescript. Ele confia na sua digitação! Um <code>enum</code> ou Objeto Constante amarra o Linter que gritará Alto na IDE se você chamar uma chave inexistente preservando o DRY.</p>
+      </div>
+
+      <div class="footer" style="margin-top: auto;">
+        <span class="author">by <strong>Walteann Costa</strong></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- T6 Ex 3 -->
+<div class="slide">
+  <div class="window">
+    <div class="titlebar">
+      <div class="dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div>
+      <span class="slide-badge">26 / 35</span>
+    </div>
+    <div class="content">
+      <p class="subtitle" style="margin-top: 5px; margin-bottom: 15px;"><span class="color-dry">DRY / Repetição</span> - Exemplo 3 💻</p>
+
+      <div class="example-box border-dry">
+        <div class="ex-title color-dry">Loops Manuais (Brute Forcing Lists)</div>
+        <p>O que evitar? Criar arrays "let" e ficar metendo push via "for" sem usar Funcionais.</p>
+      </div>
+
+      <div class="code-block"><span class="comment">// ❌ ERRADO: Poluindo o bloco com variáveis flutuantes para Data Parse.</span>
+<span class="keyword">let</span> emails = [];
+<span class="keyword">for</span> (<span class="keyword">let</span> i=0; i&lt;users.length; i++) {
+  <span class="keyword">if</span> (users[i].active) {
+     emails.push(users[i].email);
+  }
+}</div>
+
+      <div class="code-block" style="border-left: 4px solid #28c840;"><span class="comment">// ✅ CERTO: Data-Driven Declarativo Puro usando os Métodos de Array!</span>
+<span class="keyword">const</span> emails = users
+  .filter(u =&gt; u.active)
+  .map(u =&gt; u.email);</div>
+
+      <div class="why-box dry">
+        <div class="why-title color-dry">💡 O Porquê evitar:</div>
+        <p>Sintaxe baseada em <code>length</code> e <code>i++</code> expõe a lógica interna desnecessariamente e afunda sua credibilidade para Seniors reescrevendo implementações pesadas de Loops For. Aproveite as High-Order Functions (HOF), filtre, altere e mapeie direto com o JS limpo!</p>
+      </div>
+
+      <div class="footer" style="margin-top: auto;">
+        <span class="author">by <strong>Walteann Costa</strong></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ─────────────────────────────────────────────── -->
+<!-- T7: TRATAMENTO DE ERROS -->
+<!-- ─────────────────────────────────────────────── -->
+<div class="slide">
+  <div class="window">
+    <div class="titlebar">
+      <div class="dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div>
+      <span class="slide-badge">27 / 35</span>
+    </div>
+    <div class="content">
+      <span class="badge badge-err">Pilar 7 - Tratamento de Erros</span>
+      <p class="subtitle" style="color: #f1f5f9;">A arte de não ser pego de surpresa na madrugada.</p>
+      
+      <div class="text-block no-border">
+        <p>A teoria define: <strong class="color-err">"Lidar com erros é só uma das suas preocupações, mas se atrapalhar o fluxo limpo e o entendimento, seu código está errado."</strong>.</p>
+      </div>
+      
+      <div class="text-block border-err">
+        <p>Você não é pago apenas para escrever o "Caminho Feliz". A verdadeira robustez do Software nasce de como a Arquitetura Frontend prevê, engole e repõe a tela quando o Back-end soltar um 500 Interna Error. Retornar nulos silenciosos destrói debbugings futuros!</p>
+      </div>
+
+      <div class="footer">
+        <span class="author">by <strong>Walteann Costa</strong></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- T7 Ex 1 -->
+<div class="slide">
+  <div class="window">
+    <div class="titlebar">
+      <div class="dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div>
+      <span class="slide-badge">28 / 35</span>
+    </div>
+    <div class="content">
+      <p class="subtitle" style="margin-top: 5px; margin-bottom: 15px;"><span class="color-err">Tratamento Erros</span> - Exemplo 1 💻</p>
+
+      <div class="example-box border-err">
+        <div class="ex-title color-err">O "Engolidor" de Erros Silencioso (Empty Catch)</div>
+        <p>O que evitar? Jogar Erros pra debaixo do tapete que quebram o código sorrateiramente.</p>
+      </div>
+
+      <div class="code-block"><span class="comment">// ❌ ERRADO: Pelo amor de Deus, nunca dê Try Catch Vazio!</span>
+<span class="keyword">try</span> {
+  <span class="func">emitHeavyAnalyticsReport</span>();
+} <span class="keyword">catch</span> (err) {
+  <span class="comment">// Deixa quieto, ninguém precisa saber que a memória estourou</span>
+}</div>
+
+      <div class="code-block" style="border-left: 4px solid #28c840;"><span class="comment">// ✅ CERTO: Nunca silencie. Relate, Trate, Jogue pro Global Handler!</span>
+<span class="keyword">try</span> {
+  <span class="func">emitHeavyAnalyticsReport</span>();
+} <span class="keyword">catch</span> (err) {
+  <span class="comment">// Manda pro Sentry, Crashlytics ou printa no Console</span>
+  <span class="class">Logger</span>.error(<span class="string">'Analytics Falhou'</span>, err);
+}</div>
+
+      <div class="why-box err">
+        <div class="why-title color-err">💡 O Porquê evitar:</div>
+        <p>O <code>Catch</code> oco é o maior calcanhar de Aquiles do desenvolvimento Jr. O cliente reclamará que o botão roxo não executa nada, a QA vai abrir Bug, E você não achará erro absolutamente NENHUM em lugar algum no navegador. O Console e os Logs Varreram o crime!</p>
+      </div>
+
+      <div class="footer" style="margin-top: auto;">
+        <span class="author">by <strong>Walteann Costa</strong></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- T7 Ex 2 -->
+<div class="slide">
+  <div class="window">
+    <div class="titlebar">
+      <div class="dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div>
+      <span class="slide-badge">29 / 35</span>
+    </div>
+    <div class="content">
+      <p class="subtitle" style="margin-top: 5px; margin-bottom: 15px;"><span class="color-err">Tratamento Erros</span> - Exemplo 2 💻</p>
+
+      <div class="example-box border-err">
+        <div class="ex-title color-err">Retornar NULL como Código de Falha</div>
+        <p>O que evitar? Retornar falsos "indefinidos" ao invés de jogar e propagar a dor real.</p>
+      </div>
+
+      <div class="code-block"><span class="comment">// ❌ ERRADO: Quem chamar isso vai bugar e não saberá o Motivo do Null!</span>
+<span class="keyword">function</span> <span class="func">findUserAndFormat</span>(id) {
+  <span class="keyword">const</span> result = db.find(id);
+  <span class="keyword">if</span> (!result) <span class="keyword">return</span> <span class="decorator">null</span>;
+  <span class="keyword">return</span> result;
+}</div>
+
+      <div class="code-block" style="border-left: 4px solid #28c840;"><span class="comment">// ✅ CERTO: Lançar Exceções Genuínas Explicativas (Fail Fast)</span>
+<span class="keyword">function</span> <span class="func">findUserAndFormat</span>(id) {
+  <span class="keyword">const</span> result = db.find(id);
+  
+  <span class="comment">// Se quebrou a regra vital, Grite (Trate logo no Caller!)</span>
+  <span class="keyword">if</span> (!result) <span class="keyword">throw new</span> Error(<span class="string">'Usuário não encontrado no banco.'</span>);
+  <span class="keyword">return</span> result;
+}</div>
+
+      <div class="why-box err">
+        <div class="why-title color-err">💡 O Porquê evitar:</div>
+        <p>O problema em inventar status <code>null</code> é que o código que chamou a Função pai terá de fazer os famosos e infinitos <code>if(user != null)</code> para checar, e muitas vezes esquecerá, gerando a tela branca (Crash V8). Lançar Errors garante paradas forçadas ou bloqueios!</p>
+      </div>
+
+      <div class="footer" style="margin-top: auto;">
+        <span class="author">by <strong>Walteann Costa</strong></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- T7 Ex 3 -->
+<div class="slide">
+  <div class="window">
+    <div class="titlebar">
+      <div class="dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div>
+      <span class="slide-badge">30 / 35</span>
+    </div>
+    <div class="content">
+      <p class="subtitle" style="margin-top: 5px; margin-bottom: 15px;"><span class="color-err">Tratamento Erros</span> - Exemplo 3 💻</p>
+
+      <div class="example-box border-err">
+        <div class="ex-title color-err">Callback Hells Assíncronos do Inferno</div>
+        <p>O que evitar? Sub-promises seguidos e checadores engatados manualmente de redes.</p>
+      </div>
+
+      <div class="code-block"><span class="comment">// ❌ ERRADO: Estruturas .then().catch() aninhadas infinitas de Promise</span>
+<span class="func">fetchApi</span>().then((d) =&gt; {
+  <span class="func">parseData</span>(d).then((r) =&gt; {
+     <span class="class">DOM</span>.update(r);
+  }).catch((e) =&gt; <span class="func">log</span>(e));
+}).catch((e) =&gt; <span class="func">logRoot</span>(e));</div>
+
+      <div class="code-block" style="border-left: 4px solid #28c840;"><span class="comment">// ✅ CERTO: O Try/Catch Moderno Assíncrono com Await em Linha!</span>
+<span class="keyword">async function</span> <span class="func">handleDataProcess</span>() {
+  <span class="keyword">try</span> {
+    <span class="keyword">const</span> baseData = <span class="keyword">await</span> <span class="func">fetchApi</span>();
+    <span class="keyword">const</span> response = <span class="keyword">await</span> <span class="func">parseData</span>(baseData);
+    <span class="class">DOM</span>.update(response);
+  } <span class="keyword">catch</span> (err) {
+    <span class="comment">// Unifica qualquer colapso da teia em 1 única barreira de falha</span>
+    <span class="class">ErrorHandlerService</span>.notify(err);
+  }
+}</div>
+
+      <div class="why-box err">
+        <div class="why-title color-err">💡 O Porquê evitar:</div>
+        <p>Aninhar a arquitetura de retornos Callback gerava dívida Ciclomática monstruosa no JavaScript da década anterior. Acoplar sub-catchers torna a trilha de rede pesada. Usar `Async/Await` isola o Caminho Feliz enquanto o Bottom Level captura globalmente falhas de ambos os servidores!</p>
+      </div>
+
+      <div class="footer" style="margin-top: auto;">
+        <span class="author">by <strong>Walteann Costa</strong></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ─────────────────────────────────────────────── -->
+<!-- T8: OBJETOS E IMUTABILIDADE -->
+<!-- ─────────────────────────────────────────────── -->
+<div class="slide">
+  <div class="window">
+    <div class="titlebar">
+      <div class="dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div>
+      <span class="slide-badge">31 / 35</span>
+    </div>
+    <div class="content">
+      <span class="badge badge-data">Pilar 8 - Objetos e Dados Fixos</span>
+      <p class="subtitle" style="color: #f1f5f9;">A imutabilidade no fluxo de informações</p>
+      
+      <div class="text-block no-border">
+        <p>A teoria define: <strong class="color-data">"A diferença entre Dados e Objetos é que Dados operam à mostra, enquanto Objetos operam blindando seus comportamentos internos expostos"</strong>.</p>
+      </div>
+      
+      <div class="text-block border-data">
+        <p>Quando um componente Frontend emite ou injeta Objetos brutos Javascript passando-os por "referência física", o dano interno de esbarrar sem querer em Propriedades filhas altera Globalmente até as Lists mães fora do escopo.</p>
+      </div>
+
+      <div class="footer">
+        <span class="author">by <strong>Walteann Costa</strong></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- T8 Ex 1 -->
+<div class="slide">
+  <div class="window">
+    <div class="titlebar">
+      <div class="dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div>
+      <span class="slide-badge">32 / 35</span>
+    </div>
+    <div class="content">
+      <p class="subtitle" style="margin-top: 5px; margin-bottom: 15px;"><span class="color-data">Fluxos de Dados</span> - Exemplo 1 💻</p>
+
+      <div class="example-box border-data">
+        <div class="ex-title color-data">Acessos Cegos Profundos (Cannot Read Property)</div>
+        <p>O que evitar? Crer cegamente que o Objeto que veio do JSON externo desceu íntegro.</p>
+      </div>
+
+      <div class="code-block"><span class="comment">// ❌ ERRADO: Bater na parede e dar Crrash na Aplicação Frontend</span>
+<span class="keyword">function</span> <span class="func">getCity</span>(userResp) {
+  <span class="comment">// Se o backend esquecer de mandar o Address... a Tela Cai!</span>
+  <span class="keyword">return</span> userResp.profile.address.city;
+}</div>
+
+      <div class="code-block" style="border-left: 4px solid #28c840;"><span class="comment">// ✅ CERTO: Use Fallbacks Typescripts Nativos (Optional Chaining)</span>
+<span class="keyword">function</span> <span class="func">getCity</span>(userResp) {
+  <span class="comment">// Desce macio pelo Objeto! Entregará Null limpo, e não um Crash TypeError.</span>
+  <span class="keyword">return</span> userResp?.profile?.address?.city || <span class="string">'Não Informado'</span>;
+}</div>
+
+      <div class="why-box data">
+        <div class="why-title color-data">💡 O Porquê evitar:</div>
+        <p>Muitos Seniors gastavam horas fazendo: <code>if(user != null && user.profile != null)</code> para checar escopos. Assumir que redes são íntegras em 100% quebra qualquer View de usuários. O <strong>?.</strong> (Optional Chaining) é a espada sagrada contra Erros de renderização crua no DOM.</p>
+      </div>
+
+      <div class="footer" style="margin-top: auto;">
+        <span class="author">by <strong>Walteann Costa</strong></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- T8 Ex 2 -->
+<div class="slide">
+  <div class="window">
+    <div class="titlebar">
+      <div class="dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div>
+      <span class="slide-badge">33 / 35</span>
+    </div>
+    <div class="content">
+      <p class="subtitle" style="margin-top: 5px; margin-bottom: 15px;"><span class="color-data">Fluxos de Dados</span> - Exemplo 2 💻</p>
+
+      <div class="example-box border-data">
+        <div class="ex-title color-data">Mutações Acidentais (Side-Effects Assassinas)</div>
+        <p>O que evitar? Reescrever/Assinalar Campos de Argumentos Embutidos Recebidos pelo Pai.</p>
+      </div>
+
+      <div class="code-block"><span class="comment">// ❌ ERRADO: Você injetou o USER de Argumento e alterou ele na cara dura</span>
+<span class="keyword">function</span> <span class="func">capitalizeUserLevel</span>(user) {
+  <span class="comment">// Ao fazer =, você alterou Referências na Main Page Original também!!</span>
+  user.role = user.role.toUpperCase();
+  <span class="keyword">return</span> user;
+}</div>
+
+      <div class="code-block" style="border-left: 4px solid #28c840;"><span class="comment">// ✅ CERTO: Imutabilidade Sagrada! Desmembre e crie um CLONE Isolado.</span>
+<span class="keyword">function</span> <span class="func">capitalizeUserLevel</span>(user) {
+  <span class="keyword">return</span> {
+    ...user, <span class="comment">// Spread Clona a Carcaça Inteira Imutável</span>
+    role: user.role.toUpperCase()
+  };
+}</div>
+
+      <div class="why-box data">
+        <div class="why-title color-data">💡 O Porquê evitar:</div>
+        <p>Argumentos em JS no modo primitivo Objects fluem por RefPoint (Ponteiros de Memória Físicos). Quando você sobrescreve `user.x = y` sem clonar antes, a alteração "Vaza" de volta para todas as listas que renderizaram e deram bind daquele User antes, corrompendo a Session state inteira do Angular Data.</p>
+      </div>
+
+      <div class="footer" style="margin-top: auto;">
+        <span class="author">by <strong>Walteann Costa</strong></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- T8 Ex 3 -->
+<div class="slide">
+  <div class="window">
+    <div class="titlebar">
+      <div class="dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div>
+      <span class="slide-badge">34 / 35</span>
+    </div>
+    <div class="content">
+      <p class="subtitle" style="margin-top: 5px; margin-bottom: 15px;"><span class="color-data">Fluxos de Dados</span> - Exemplo 3 💻</p>
+
+      <div class="example-box border-data">
+        <div class="ex-title color-data">Data Clumps e os Passadores Soltos no Frontend</div>
+        <p>O que evitar? Jogar milhares de chaves aleatórias e cruas aos Ventos para Outputs Components.</p>
+      </div>
+
+      <div class="code-block"><span class="comment">&lt;!-- ❌ ERRADO: Deixando cada ponta e artéria visual furada. --&gt;</span>
+&lt;<span class="tag">app-profile</span>
+  <span class="decorator">[userId]</span>=<span class="string">"usr.id"</span>
+  <span class="decorator">[userName]</span>=<span class="string">"usr.name"</span>
+  <span class="decorator">[userAge]</span>=<span class="string">"usr.age"</span>
+  <span class="decorator">[userPhoto]</span>=<span class="string">"usr.avatar"</span>&gt;&lt;/<span class="tag">app-profile</span>&gt;</div>
+
+      <div class="code-block" style="border-left: 4px solid #28c840;"><span class="comment">&lt;!-- ✅ CERTO: Trafegue Classes de Transferencia Data Models (DTOs) Agregadas --&gt;</span>
+&lt;<span class="tag">app-profile</span> <span class="decorator">[userPayload]</span>=<span class="string">"usr"</span>&gt;&lt;/<span class="tag">app-profile</span>&gt;
+
+<span class="comment">// Pelo TS, o Type garante que as artérias não engassem nas dezenas de Linhas Inputs.</span></div>
+
+      <div class="why-box data">
+        <div class="why-title color-data">💡 O Porquê evitar:</div>
+        <p>Data Clumps ocorrem quando um grupo de Primitivos Data sempre transitam misteriosamente juntos pelas assinaturas de métodos (ruído excessivo). Eles naturalmente pertencem ao mesmo Escopo Conceitual. Você precisa agrupa-los em 1 único model "UserDto". Despejar tudo como Inputs soltos gera dor.</p>
+      </div>
+
+      <div class="footer" style="margin-top: auto;">
+        <span class="author">by <strong>Walteann Costa</strong></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 35: CONCLUSÃO -->
+<div class="slide">
+  <div class="window">
+    <div class="titlebar">
+      <div class="dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div>
+      <span class="slide-badge">35 / 35</span>
+    </div>
+    <div class="content" style="display: flex; flex-direction: column;">
+      
+      <div class="text-block no-border" style="margin-top: 40px;">
+        <p>Quando deixamos o código de legado assustar o time inteiro de apertar Commit achando que o servidor vai desabar...</p>
+      </div>
+      
+      <div class="text-block no-border" style="border-left-color: #32d74b;">
+        <p>Significa que a Régua do Clean Code não existiu. <strong>Não proteja as coisas erradas da sua equipe com remendos.</strong> Reescreva com Nomes Semânticos, Funções Puras Menores, Abstrações Positivas e Imutabilidade Sagrada!</p>
+      </div>
+      
+      <div class="text-block no-border">
+        <p>O Segredo: <strong style="color: #ffd60a;">Código limpo é como ler uma piada excelente. Não precisa de ninguém ali do seu lado para tentar explica-la no fim da linha!</strong>.</p>
+      </div>
+
+      <div class="cta" style="margin-top: 40px;">
+        <p>Dessas Regras Pragmáticas dissecadas nos 💻 Códigos...</p>
+        <p>Qual Regra Oculta Mais Incomoda você e faz os Seniors baterem nas Paredes na sua Empresa?</p>
+        <p style="font-size: 32px; color: #f1f5f9; font-weight: 700; margin-top: 15px;">Solta a voz nos comentários! 👇</p>
+      </div>
+
+      <div class="footer">
+        <span class="author">by <strong>Walteann Costa</strong></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

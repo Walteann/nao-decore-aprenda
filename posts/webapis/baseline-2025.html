@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Baseline 2025</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: #0f0f0f; display: flex; justify-content: center; align-items: center; min-height: 100vh; font-family: 'Menlo','Monaco','Courier New',monospace; padding: 40px 20px; }
+    .window { width: 100%; max-width: 680px; background: #1e1e1e; border-radius: 12px; overflow: hidden; box-shadow: 0 30px 80px rgba(0,0,0,.8); border: 1px solid #333; }
+    .titlebar { background: #2d2d2d; padding: 14px 18px; display: flex; align-items: center; gap: 8px; border-bottom: 1px solid #3a3a3a; }
+    .dot { width: 13px; height: 13px; border-radius: 50%; }
+    .dot-red { background: #ff5f57; } .dot-yellow { background: #febc2e; } .dot-green { background: #28c840; }
+    .titlebar-label { margin-left: 12px; color: #6b6b6b; font-size: 13px; }
+    .content { padding: 28px 32px 36px; }
+    .headline { color: #e2e2e2; font-size: 15px; font-weight: bold; margin-bottom: 20px; }
+    .headline span { color: #34d399; }
+    .section-title { color: #6b6b6b; font-size: 11px; text-transform: uppercase; letter-spacing: 1.2px; margin-bottom: 10px; margin-top: 22px; }
+    .legend { display: flex; gap: 16px; margin-bottom: 12px; }
+    .legend-item { display: flex; align-items: center; gap: 6px; font-size: 11px; color: #6b6b6b; }
+    .dot-legend { width: 10px; height: 10px; border-radius: 50%; }
+    .dot-green-l { background: #34d399; }
+    .dot-yellow-l { background: #facc15; }
+    .feature-list { background: #252525; border: 1px solid #333; border-radius: 8px; overflow: hidden; }
+    .feature-row { display: grid; grid-template-columns: 2fr 1fr 80px; padding: 9px 14px; border-bottom: 1px solid #2e2e2e; font-size: 12px; align-items: center; }
+    .feature-row:last-child { border-bottom: none; }
+    .feature-row.header { background: #1e1e1e; color: #6b6b6b; font-size: 10px; text-transform: uppercase; }
+    .feat-name { color: #e2e2e2; }
+    .feat-cat { color: #6b6b6b; font-size: 11px; }
+    .status { display: flex; align-items: center; gap: 6px; font-size: 11px; }
+    .s-green { color: #34d399; }
+    .s-yellow { color: #facc15; }
+    .dot-s { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+    .code-block { background: #0d1117; border: 1px solid #30363d; border-radius: 8px; padding: 14px 18px; }
+    .code-label { font-size: 10px; color: #6b6b6b; margin-bottom: 8px; text-transform: uppercase; }
+    pre { font-size: 11px; line-height: 1.6; color: #e2e2e2; white-space: pre-wrap; }
+    .at { color: #ff7b72; } .prop { color: #79c0ff; } .val { color: #a5d6ff; } .cm { color: #8b949e; } .sel { color: #d2a8ff; }
+    .conclusion { background: #252525; border-left: 3px solid #34d399; border-radius: 0 8px 8px 0; padding: 14px 16px; }
+    .conclusion p { font-size: 12px; color: #9ca3af; line-height: 1.7; }
+    .conclusion p strong { color: #34d399; }
+    .footer { margin-top: 24px; padding-top: 18px; border-top: 1px solid #2e2e2e; display: flex; justify-content: space-between; align-items: center; }
+    .tags { display: flex; flex-wrap: wrap; gap: 8px; }
+    .tag { font-size: 11px; color: #61dafb; background: #0d2233; padding: 3px 9px; border-radius: 4px; }
+    .author { font-size: 11px; color: #4b5563; }
+    a.back { display: inline-block; margin-bottom: 16px; color: #61dafb; font-size: 12px; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="window">
+    <div class="titlebar">
+      <div class="dot dot-red"></div><div class="dot dot-yellow"></div><div class="dot dot-green"></div>
+      <span class="titlebar-label">terminal — zsh</span>
+    </div>
+    <div class="content">
+      <a class="back" href="../../index.html">← voltar ao índice</a>
+      <p class="headline"><span>Baseline 2025</span> — o que já dá pra usar sem polyfill</p>
+
+      <div class="legend">
+        <div class="legend-item"><div class="dot-legend dot-green-l"></div>Disponível em todos os browsers</div>
+        <div class="legend-item"><div class="dot-legend dot-yellow-l"></div>Quase lá — 1 browser pendente</div>
+      </div>
+
+      <div class="feature-list">
+        <div class="feature-row header"><span>feature</span><span>categoria</span><span>status</span></div>
+        <div class="feature-row"><span class="feat-name">Container Queries</span><span class="feat-cat">CSS</span><span class="status s-green"><div class="dot-s" style="background:#34d399"></div>baseline</span></div>
+        <div class="feature-row"><span class="feat-name">CSS @layer</span><span class="feat-cat">CSS</span><span class="status s-green"><div class="dot-s" style="background:#34d399"></div>baseline</span></div>
+        <div class="feature-row"><span class="feat-name">:has() selector</span><span class="feat-cat">CSS</span><span class="status s-green"><div class="dot-s" style="background:#34d399"></div>baseline</span></div>
+        <div class="feature-row"><span class="feat-name">CSS nesting nativo</span><span class="feat-cat">CSS</span><span class="status s-green"><div class="dot-s" style="background:#34d399"></div>baseline</span></div>
+        <div class="feature-row"><span class="feat-name">structuredClone()</span><span class="feat-cat">JS</span><span class="status s-green"><div class="dot-s" style="background:#34d399"></div>baseline</span></div>
+        <div class="feature-row"><span class="feat-name">Object.groupBy()</span><span class="feat-cat">JS</span><span class="status s-green"><div class="dot-s" style="background:#34d399"></div>baseline</span></div>
+        <div class="feature-row"><span class="feat-name">Array.toSorted/Reversed</span><span class="feat-cat">JS</span><span class="status s-green"><div class="dot-s" style="background:#34d399"></div>baseline</span></div>
+        <div class="feature-row"><span class="feat-name">Popover API</span><span class="feat-cat">HTML</span><span class="status s-green"><div class="dot-s" style="background:#34d399"></div>baseline</span></div>
+        <div class="feature-row"><span class="feat-name">View Transitions (MPA)</span><span class="feat-cat">Web API</span><span class="status s-yellow"><div class="dot-s" style="background:#facc15"></div>quase</span></div>
+        <div class="feature-row"><span class="feat-name">Scroll-driven animations</span><span class="feat-cat">CSS</span><span class="status s-yellow"><div class="dot-s" style="background:#facc15"></div>quase</span></div>
+      </div>
+
+      <p class="section-title">destaque — CSS nesting nativo</p>
+      <div class="code-block">
+        <div class="code-label">sem preprocessador</div>
+        <pre><span class="cm">/* funciona em todos os browsers modernos! */</span>
+<span class="sel">.card</span> {
+  <span class="prop">background</span>: <span class="val">#1e1e1e</span>;
+
+  <span class="sel">&:hover</span> { <span class="prop">background</span>: <span class="val">#252525</span>; }
+
+  <span class="sel">& .title</span> { <span class="prop">color</span>: <span class="val">#e2e2e2</span>; }
+}</pre>
+      </div>
+
+      <p class="section-title">conclusão</p>
+      <div class="conclusion">
+        <p>O Web Platform avançou muito. <strong>Antes de adicionar uma lib</strong>, verifique se já existe uma solução nativa com suporte Baseline. Menos dependências = menos vulnerabilidades, bundles menores e código mais duradouro.</p>
+      </div>
+
+      <div class="footer">
+        <div class="tags"><span class="tag">#css</span><span class="tag">#javascript</span><span class="tag">#frontend</span><span class="tag">#webplatform</span></div>
+        <span class="author">linkedin post</span>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

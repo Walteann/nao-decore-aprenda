@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Não decore, aprenda.</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: #0f0f0f;
+      font-family: 'Menlo', 'Monaco', 'Courier New', monospace;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* ── Toolbar ── */
+    .toolbar {
+      background: #1e1e1e;
+      border-bottom: 1px solid #333;
+      padding: 0 20px;
+      height: 52px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .divider { width: 1px; height: 24px; background: #333; flex-shrink: 0; }
+
+    .post-title {
+      font-size: 12px;
+      color: #6b6b6b;
+      flex: 1;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      padding: 0 12px;
+    }
+
+    .toolbar-right { display: flex; align-items: center; gap: 8px; }
+
+    /* ── Botões ── */
+    .btn {
+      font-family: inherit;
+      font-size: 11px;
+      padding: 6px 14px;
+      border-radius: 6px;
+      border: 1px solid #333;
+      background: #252525;
+      color: #e2e2e2;
+      cursor: pointer;
+      transition: all 0.15s;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      text-decoration: none;
+    }
+    .btn:hover { background: #333; border-color: #555; }
+
+    .btn-back  { color: #6b6b6b; }
+    .btn-back:hover { color: #e2e2e2; }
+
+    .btn-share { color: #61dafb; border-color: #1a3a4a; background: #0a1f2a; }
+    .btn-share:hover { background: #0d2a3a; border-color: #61dafb; }
+
+    .btn-pdf { color: #34d399; border-color: #1a4a2a; background: #0a2a1a; }
+    .btn-pdf:hover { background: #0d3a20; border-color: #34d399; }
+
+    /* ── iframe ── */
+    .frame-wrap { flex: 1; overflow: hidden; }
+    #frame { width: 100%; height: 100%; border: none; display: block; }
+
+    /* ── Toast ── */
+    .toast {
+      position: fixed;
+      bottom: 28px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: #1e1e1e;
+      border: 1px solid #555;
+      border-radius: 8px;
+      padding: 10px 20px;
+      font-size: 12px;
+      color: #e2e2e2;
+      transition: transform 0.25s ease;
+      z-index: 999;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+
+  <div class="toolbar">
+    <button class="btn btn-back" id="btn-back">← Voltar</button>
+    <div class="divider"></div>
+
+    <span class="post-title" id="post-title">Carregando...</span>
+
+    <div class="toolbar-right">
+      <button class="btn btn-share" id="btn-share">↗ Compartilhar</button>
+      <button class="btn btn-pdf"   id="btn-pdf">⬇ Baixar PDF</button>
+    </div>
+  </div>
+
+  <div class="frame-wrap">
+    <iframe id="frame" title="Visualizador de post"></iframe>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (function () {
+      var params   = new URLSearchParams(window.location.search);
+      var post     = params.get('post');
+      var frame    = document.getElementById('frame');
+      var postTitle = document.getElementById('post-title');
+      var btnBack  = document.getElementById('btn-back');
+      var btnShare = document.getElementById('btn-share');
+      var btnPdf   = document.getElementById('btn-pdf');
+      var toast    = document.getElementById('toast');
+      var toastTimer;
+
+      // Sem parâmetro: redireciona pro hub
+      if (!post) {
+        window.location.replace('index.html');
+        return;
+      }
+
+      // Carrega o iframe
+      frame.src = post + '.html';
+
+      frame.addEventListener('load', function () {
+        try {
+          var frameTitle = frame.contentDocument.title;
+          if (frameTitle) {
+            postTitle.textContent = frameTitle;
+            document.title        = frameTitle;
+          }
+          injectPrintCSS();
+        } catch (e) {
+          postTitle.textContent = post;
+        }
+      });
+
+      // Injeta CSS de impressão no iframe
+      function injectPrintCSS() {
+        try {
+          var doc   = frame.contentDocument;
+          var style = doc.createElement('style');
+          style.textContent =
+            '@media print {' +
+            '  @page { size: 1080px 1350px; margin: 0; }' +
+            '  body { padding: 0 !important; gap: 0 !important; align-items: flex-start !important; }' +
+            '  .slide { page-break-after: always; break-after: page; margin: 0 !important; }' +
+            '  a.back, .back { display: none !important; }' +
+            '}';
+          doc.head.appendChild(style);
+        } catch (e) {}
+      }
+
+      // Voltar
+      btnBack.addEventListener('click', function () {
+        if (history.length > 1 && document.referrer) {
+          history.back();
+        } else {
+          window.location.href = 'index.html';
+        }
+      });
+
+      // Compartilhar
+      btnShare.addEventListener('click', function () {
+        var url  = window.location.href;
+        var text = postTitle.textContent;
+
+        if (navigator.share) {
+          navigator.share({ title: text, url: url }).catch(function () {});
+        } else {
+          navigator.clipboard.writeText(url).then(function () {
+            showToast('🔗 Link copiado para a área de transferência');
+          }).catch(function () {
+            showToast('Não foi possível copiar. URL: ' + url);
+          });
+        }
+      });
+
+      // Baixar PDF
+      btnPdf.addEventListener('click', function () {
+        try {
+          showToast('🖨️ Abrindo diálogo de impressão — selecione "Salvar como PDF"');
+          setTimeout(function () {
+            frame.contentWindow.print();
+          }, 300);
+        } catch (e) {
+          showToast('Erro ao abrir o diálogo de impressão.');
+        }
+      });
+
+      // Toast
+      function showToast(msg) {
+        clearTimeout(toastTimer);
+        toast.textContent = msg;
+        toast.classList.add('show');
+        toastTimer = setTimeout(function () {
+          toast.classList.remove('show');
+        }, 3500);
+      }
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Biome vs ESLint + Prettier</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: #0f0f0f; display: flex; justify-content: center; align-items: center; min-height: 100vh; font-family: 'Menlo','Monaco','Courier New',monospace; padding: 40px 20px; }
+    .window { width: 100%; max-width: 680px; background: #1e1e1e; border-radius: 12px; overflow: hidden; box-shadow: 0 30px 80px rgba(0,0,0,.8); border: 1px solid #333; }
+    .titlebar { background: #2d2d2d; padding: 14px 18px; display: flex; align-items: center; gap: 8px; border-bottom: 1px solid #3a3a3a; }
+    .dot { width: 13px; height: 13px; border-radius: 50%; }
+    .dot-red { background: #ff5f57; } .dot-yellow { background: #febc2e; } .dot-green { background: #28c840; }
+    .titlebar-label { margin-left: 12px; color: #6b6b6b; font-size: 13px; }
+    .content { padding: 28px 32px 36px; }
+    .headline { color: #e2e2e2; font-size: 15px; font-weight: bold; margin-bottom: 20px; }
+    .headline span { color: #fb923c; }
+    .section-title { color: #6b6b6b; font-size: 11px; text-transform: uppercase; letter-spacing: 1.2px; margin-bottom: 10px; margin-top: 22px; }
+    .comparison { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .comp { background: #252525; border: 1px solid #333; border-radius: 8px; padding: 14px 16px; }
+    .comp-title { font-size: 13px; font-weight: bold; margin-bottom: 12px; }
+    .comp.old .comp-title { color: #9ca3af; }
+    .comp.new .comp-title { color: #fb923c; }
+    .item { font-size: 11px; color: #9ca3af; padding: 4px 0; border-bottom: 1px solid #2e2e2e; display: flex; gap: 6px; align-items: flex-start; }
+    .item:last-child { border-bottom: none; }
+    .item strong { color: #e2e2e2; }
+    .bench { background: #252525; border: 1px solid #333; border-radius: 8px; padding: 14px 18px; }
+    .bench-row { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+    .bench-row:last-child { margin-bottom: 0; }
+    .bench-label { font-size: 12px; width: 120px; flex-shrink: 0; color: #9ca3af; }
+    .bar-bg { flex: 1; background: #333; border-radius: 4px; height: 8px; overflow: hidden; }
+    .bar { height: 100%; border-radius: 4px; }
+    .bar.eslint  { width: 100%; background: #9ca3af; }
+    .bar.biome   { width: 3%; background: #fb923c; }
+    .bench-val { font-size: 12px; width: 55px; text-align: right; color: #6b6b6b; }
+    .code-block { background: #0d1117; border: 1px solid #30363d; border-radius: 8px; padding: 14px 18px; }
+    .code-label { font-size: 10px; color: #6b6b6b; margin-bottom: 8px; text-transform: uppercase; }
+    pre { font-size: 11px; line-height: 1.6; color: #e2e2e2; white-space: pre-wrap; }
+    .kw { color: #ff7b72; } .str { color: #a5d6ff; } .cm { color: #8b949e; } .prop { color: #79c0ff; }
+    .conclusion { background: #252525; border-left: 3px solid #fb923c; border-radius: 0 8px 8px 0; padding: 14px 16px; }
+    .conclusion p { font-size: 12px; color: #9ca3af; line-height: 1.7; }
+    .conclusion p strong { color: #fb923c; }
+    .footer { margin-top: 24px; padding-top: 18px; border-top: 1px solid #2e2e2e; display: flex; justify-content: space-between; align-items: center; }
+    .tags { display: flex; flex-wrap: wrap; gap: 8px; }
+    .tag { font-size: 11px; color: #61dafb; background: #0d2233; padding: 3px 9px; border-radius: 4px; }
+    .author { font-size: 11px; color: #4b5563; }
+    a.back { display: inline-block; margin-bottom: 16px; color: #61dafb; font-size: 12px; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="window">
+    <div class="titlebar">
+      <div class="dot dot-red"></div><div class="dot dot-yellow"></div><div class="dot dot-green"></div>
+      <span class="titlebar-label">terminal — zsh</span>
+    </div>
+    <div class="content">
+      <a class="back" href="../../index.html">← voltar ao índice</a>
+      <p class="headline"><span>Biome</span> substituindo ESLint + Prettier</p>
+
+      <p class="section-title">setup — antes vs depois</p>
+      <div class="comparison">
+        <div class="comp old">
+          <div class="comp-title">ESLint + Prettier</div>
+          <div class="item">📦 <span>eslint + prettier + 6-10 plugins</span></div>
+          <div class="item">⚙️ <span>3+ arquivos de config</span></div>
+          <div class="item">🔧 <span>regras que conflitam entre si</span></div>
+          <div class="item">⏱️ <span>lento em projetos grandes</span></div>
+          <div class="item">📚 <span>ecossistema maduro</span></div>
+        </div>
+        <div class="comp new">
+          <div class="comp-title">Biome</div>
+          <div class="item">📦 <span>1 dependência</span></div>
+          <div class="item">⚙️ <span>1 arquivo biome.json</span></div>
+          <div class="item">🔧 <span>lint + format integrados</span></div>
+          <div class="item">⚡ <span><strong>97% mais rápido</strong> (escrito em Rust)</span></div>
+          <div class="item">📚 <span>ecossistema crescendo</span></div>
+        </div>
+      </div>
+
+      <p class="section-title">velocidade — projeto com 1000 arquivos</p>
+      <div class="bench">
+        <div class="bench-row"><span class="bench-label">ESLint + Prettier</span><div class="bar-bg"><div class="bar eslint"></div></div><span class="bench-val">~8.2s</span></div>
+        <div class="bench-row"><span class="bench-label">Biome</span><div class="bar-bg"><div class="bar biome"></div></div><span class="bench-val">~0.2s</span></div>
+      </div>
+
+      <p class="section-title">migração</p>
+      <div class="code-block">
+        <div class="code-label">terminal</div>
+        <pre><span class="cm"># instalar</span>
+npm i -D --save-exact @biomejs/biome
+
+<span class="cm"># migrar config existente do ESLint/Prettier</span>
+npx @biomejs/biome migrate --write
+
+<span class="cm"># rodar</span>
+npx biome check --write .</pre>
+      </div>
+
+      <p class="section-title">conclusão</p>
+      <div class="conclusion">
+        <p>Biome é a aposta mais forte para substituir o stack ESLint+Prettier. A velocidade é absurda e a config única simplifica muito o setup. <strong>Limitação atual:</strong> ainda não tem paridade total de regras com ESLint — verifique se as regras que você usa já são suportadas.</p>
+      </div>
+
+      <div class="footer">
+        <div class="tags"><span class="tag">#frontend</span><span class="tag">#tooling</span><span class="tag">#javascript</span><span class="tag">#dx</span></div>
+        <span class="author">linkedin post</span>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

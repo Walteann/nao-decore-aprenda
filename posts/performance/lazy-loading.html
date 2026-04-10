@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lazy Loading além de imagens</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: #0f0f0f; display: flex; justify-content: center; align-items: center; min-height: 100vh; font-family: 'Menlo', 'Monaco', 'Courier New', monospace; padding: 40px 20px; }
+    .window { width: 100%; max-width: 680px; background: #1e1e1e; border-radius: 12px; overflow: hidden; box-shadow: 0 30px 80px rgba(0,0,0,.8); border: 1px solid #333; }
+    .titlebar { background: #2d2d2d; padding: 14px 18px; display: flex; align-items: center; gap: 8px; border-bottom: 1px solid #3a3a3a; }
+    .dot { width: 13px; height: 13px; border-radius: 50%; }
+    .dot-red { background: #ff5f57; } .dot-yellow { background: #febc2e; } .dot-green { background: #28c840; }
+    .titlebar-label { margin-left: 12px; color: #6b6b6b; font-size: 13px; }
+    .content { padding: 28px 32px 36px; }
+    .headline { color: #e2e2e2; font-size: 15px; font-weight: bold; margin-bottom: 20px; }
+    .headline span { color: #facc15; }
+    .section-title { color: #6b6b6b; font-size: 11px; text-transform: uppercase; letter-spacing: 1.2px; margin-bottom: 10px; margin-top: 22px; }
+    .code-block { background: #0d1117; border: 1px solid #30363d; border-radius: 8px; padding: 16px 18px; }
+    .code-label { font-size: 10px; color: #6b6b6b; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.8px; }
+    pre { font-size: 12px; line-height: 1.7; color: #e2e2e2; white-space: pre-wrap; }
+    .kw { color: #ff7b72; } .fn { color: #d2a8ff; } .str { color: #a5d6ff; } .cm { color: #8b949e; } .num { color: #79c0ff; }
+    .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .card { background: #252525; border: 1px solid #333; border-radius: 8px; padding: 14px 16px; }
+    .card-title { font-size: 12px; font-weight: bold; color: #facc15; margin-bottom: 8px; }
+    .item { font-size: 11px; color: #9ca3af; padding: 4px 0; display: flex; gap: 8px; }
+    .item::before { content: '▸'; color: #4b5563; }
+    .item strong { color: #e2e2e2; }
+    .conclusion { background: #252525; border-left: 3px solid #facc15; border-radius: 0 8px 8px 0; padding: 14px 16px; }
+    .conclusion p { font-size: 12px; color: #9ca3af; line-height: 1.7; }
+    .conclusion p strong { color: #facc15; }
+    .footer { margin-top: 24px; padding-top: 18px; border-top: 1px solid #2e2e2e; display: flex; justify-content: space-between; align-items: center; }
+    .tags { display: flex; flex-wrap: wrap; gap: 8px; }
+    .tag { font-size: 11px; color: #61dafb; background: #0d2233; padding: 3px 9px; border-radius: 4px; }
+    .author { font-size: 11px; color: #4b5563; }
+    a.back { display: inline-block; margin-bottom: 16px; color: #61dafb; font-size: 12px; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="window">
+    <div class="titlebar">
+      <div class="dot dot-red"></div><div class="dot dot-yellow"></div><div class="dot dot-green"></div>
+      <span class="titlebar-label">terminal — zsh</span>
+    </div>
+    <div class="content">
+      <a class="back" href="../../index.html">← voltar ao índice</a>
+      <p class="headline"><span>Lazy Loading</span> além de imagens — componentes, rotas e dados</p>
+
+      <p class="section-title">componentes — React.lazy + Suspense</p>
+      <div class="code-block">
+        <div class="code-label">componente.tsx</div>
+        <pre><span class="cm">// ❌ importa tudo no bundle inicial</span>
+<span class="kw">import</span> HeavyChart <span class="kw">from</span> <span class="str">'./HeavyChart'</span>
+
+<span class="cm">// ✅ carrega só quando renderizar</span>
+<span class="kw">const</span> HeavyChart = <span class="fn">lazy</span>(() => <span class="kw">import</span>(<span class="str">'./HeavyChart'</span>))
+
+<span class="kw">function</span> <span class="fn">Dashboard</span>() {
+  <span class="kw">return</span> (
+    &lt;<span class="fn">Suspense</span> fallback={&lt;<span class="fn">Skeleton</span> /&gt;}&gt;
+      &lt;<span class="fn">HeavyChart</span> /&gt;
+    &lt;/<span class="fn">Suspense</span>&gt;
+  )
+}</pre>
+      </div>
+
+      <p class="section-title">rotas — code splitting por página</p>
+      <div class="code-block">
+        <div class="code-label">router.tsx</div>
+        <pre><span class="cm">// React Router v6 — cada rota vira chunk separado</span>
+{
+  path: <span class="str">'/dashboard'</span>,
+  Component: <span class="fn">lazy</span>(() => <span class="kw">import</span>(<span class="str">'./pages/Dashboard'</span>)),
+},
+{
+  path: <span class="str">'/settings'</span>,
+  Component: <span class="fn">lazy</span>(() => <span class="kw">import</span>(<span class="str">'./pages/Settings'</span>)),
+}</pre>
+      </div>
+
+      <p class="section-title">boas práticas por contexto</p>
+      <div class="cards">
+        <div class="card">
+          <div class="card-title">quando usar lazy</div>
+          <div class="item"><span>Modais e drawers</span></div>
+          <div class="item"><span>Tabs não visíveis no load</span></div>
+          <div class="item"><span>Gráficos e dashboards pesados</span></div>
+          <div class="item"><span>Editores de rich text</span></div>
+        </div>
+        <div class="card">
+          <div class="card-title">quando NÃO usar</div>
+          <div class="item"><span>Componentes acima do fold</span></div>
+          <div class="item"><span>Componentes muito pequenos</span></div>
+          <div class="item"><span>Código crítico para o layout</span></div>
+          <div class="item"><span>Providers globais</span></div>
+        </div>
+      </div>
+
+      <p class="section-title">conclusão</p>
+      <div class="conclusion">
+        <p>Lazy loading de imagens é só o começo. <strong>O maior ganho</strong> está em dividir o JavaScript por rota e adiar componentes pesados com React.lazy. Uma SPA típica pode reduzir o bundle inicial em <strong>40–60%</strong> só com code splitting bem aplicado.</p>
+      </div>
+
+      <div class="footer">
+        <div class="tags"><span class="tag">#frontend</span><span class="tag">#react</span><span class="tag">#performance</span><span class="tag">#javascript</span></div>
+        <span class="author">linkedin post</span>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

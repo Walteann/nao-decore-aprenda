@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>@defer — Deferrable Views</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: #0f0f0f; display: flex; justify-content: center; align-items: center; min-height: 100vh; font-family: 'Menlo','Monaco','Courier New',monospace; padding: 40px 20px; }
+    .window { width: 100%; max-width: 680px; background: #1e1e1e; border-radius: 12px; overflow: hidden; box-shadow: 0 30px 80px rgba(0,0,0,.8); border: 1px solid #333; }
+    .titlebar { background: #2d2d2d; padding: 14px 18px; display: flex; align-items: center; gap: 8px; border-bottom: 1px solid #3a3a3a; }
+    .dot { width: 13px; height: 13px; border-radius: 50%; }
+    .dot-red { background: #ff5f57; } .dot-yellow { background: #febc2e; } .dot-green { background: #28c840; }
+    .titlebar-label { margin-left: 12px; color: #6b6b6b; font-size: 13px; }
+    .content { padding: 28px 32px 36px; }
+    .headline { color: #e2e2e2; font-size: 15px; font-weight: bold; margin-bottom: 6px; }
+    .headline span { color: #dd0031; }
+    .headline code { color: #a78bfa; font-size: 15px; }
+    .subtitle { font-size: 12px; color: #6b6b6b; margin-bottom: 20px; }
+    .section-title { color: #6b6b6b; font-size: 11px; text-transform: uppercase; letter-spacing: 1.2px; margin-bottom: 10px; margin-top: 22px; }
+    pre { font-size: 11px; line-height: 1.6; color: #e2e2e2; white-space: pre-wrap; background: #0d1117; border-radius: 8px; padding: 14px 16px; }
+    .kw { color: #ff7b72; } .fn { color: #d2a8ff; } .str { color: #a5d6ff; } .cm { color: #8b949e; } .at { color: #a78bfa; } .tag { color: #7ee787; }
+    .triggers { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .trigger { background: #252525; border: 1px solid #333; border-radius: 8px; padding: 12px 14px; }
+    .trigger-name { font-size: 12px; font-weight: bold; color: #a78bfa; margin-bottom: 4px; }
+    .trigger-desc { font-size: 11px; color: #9ca3af; line-height: 1.5; }
+    .trigger-code { font-size: 10px; color: #6b6b6b; margin-top: 6px; font-style: italic; }
+    .before-after { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .ba { background: #252525; border: 1px solid #333; border-radius: 8px; padding: 12px 14px; }
+    .ba-title { font-size: 11px; font-weight: bold; margin-bottom: 8px; }
+    .ba.before .ba-title { color: #f87171; }
+    .ba.after  .ba-title { color: #34d399; }
+    .ba-item { font-size: 11px; color: #9ca3af; padding: 3px 0; display: flex; gap: 6px; }
+    .conclusion { background: #252525; border-left: 3px solid #a78bfa; border-radius: 0 8px 8px 0; padding: 14px 16px; }
+    .conclusion p { font-size: 12px; color: #9ca3af; line-height: 1.7; }
+    .conclusion p strong { color: #a78bfa; }
+    .footer { margin-top: 24px; padding-top: 18px; border-top: 1px solid #2e2e2e; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+    .tags { display: flex; flex-wrap: wrap; gap: 8px; }
+    .ftag { font-size: 11px; color: #61dafb; background: #0d2233; padding: 3px 9px; border-radius: 4px; }
+    .author { font-size: 11px; color: #4b5563; }
+    a.back { display: inline-block; margin-bottom: 16px; color: #61dafb; font-size: 12px; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="window">
+    <div class="titlebar">
+      <div class="dot dot-red"></div><div class="dot dot-yellow"></div><div class="dot dot-green"></div>
+      <span class="titlebar-label">terminal — zsh</span>
+    </div>
+    <div class="content">
+      <a class="back" href="../../index.html">← voltar ao índice Angular</a>
+      <p class="headline"><code>@defer</code> no <span>Angular</span> — lazy loading direto no template</p>
+      <p class="subtitle">Deferrable Views — sem RouterModule, sem dynamic import manual</p>
+
+      <p class="section-title">antes vs depois</p>
+      <div class="before-after">
+        <div class="ba before">
+          <div class="ba-title">❌ antes — import manual</div>
+          <div class="ba-item">✗ dynamic import no .ts</div>
+          <div class="ba-item">✗ loading state manual</div>
+          <div class="ba-item">✗ error state manual</div>
+          <div class="ba-item">✗ trigger customizado = código</div>
+        </div>
+        <div class="ba after">
+          <div class="ba-title">✅ agora — no template</div>
+          <div class="ba-item">✓ @defer no HTML</div>
+          <div class="ba-item">✓ @loading built-in</div>
+          <div class="ba-item">✓ @error built-in</div>
+          <div class="ba-item">✓ triggers declarativos</div>
+        </div>
+      </div>
+
+      <p class="section-title">sintaxe completa</p>
+      <pre><span class="cm">&lt;!-- carrega quando o bloco entra na viewport --&gt;</span>
+<span class="at">@defer</span> (on viewport) {
+  &lt;<span class="tag">app-heavy-chart</span> /&gt;
+
+} <span class="at">@loading</span> (minimum 300ms) {
+  &lt;<span class="tag">app-skeleton</span> /&gt;
+
+} <span class="at">@placeholder</span> {
+  &lt;<span class="tag">div</span> class=<span class="str">"placeholder"</span>&gt;Gráfico&lt;/<span class="tag">div</span>&gt;
+
+} <span class="at">@error</span> {
+  &lt;<span class="tag">p</span>&gt;Erro ao carregar&lt;/<span class="tag">p</span>&gt;
+}</pre>
+
+      <p class="section-title">todos os triggers disponíveis</p>
+      <div class="triggers">
+        <div class="trigger">
+          <div class="trigger-name">on viewport</div>
+          <div class="trigger-desc">Carrega quando o placeholder entra na viewport (IntersectionObserver)</div>
+          <div class="trigger-code">ideal para below-the-fold</div>
+        </div>
+        <div class="trigger">
+          <div class="trigger-name">on interaction</div>
+          <div class="trigger-desc">Carrega no primeiro clique ou foco no placeholder</div>
+          <div class="trigger-code">ideal para modais e tooltips</div>
+        </div>
+        <div class="trigger">
+          <div class="trigger-name">on idle</div>
+          <div class="trigger-desc">Carrega quando o browser está ocioso (requestIdleCallback)</div>
+          <div class="trigger-code">ideal para conteúdo secundário</div>
+        </div>
+        <div class="trigger">
+          <div class="trigger-name">on timer(2s)</div>
+          <div class="trigger-desc">Carrega após um delay fixo</div>
+          <div class="trigger-code">ideal para banners, CTAs</div>
+        </div>
+        <div class="trigger">
+          <div class="trigger-name">when condition</div>
+          <div class="trigger-desc">Carrega quando uma expressão se torna true</div>
+          <div class="trigger-code">@defer (when isLoggedIn())</div>
+        </div>
+        <div class="trigger">
+          <div class="trigger-name">prefetch on hover</div>
+          <div class="trigger-desc">Baixa o chunk no hover, renderiza depois</div>
+          <div class="trigger-code">pré-carrega antes do clique</div>
+        </div>
+      </div>
+
+      <p class="section-title">conclusão</p>
+      <div class="conclusion">
+        <p><strong>@defer</strong> é a feature de performance mais impactante do Angular 17+. Componentes pesados (gráficos, editores, tabelas complexas) viram lazy por padrão com <strong>zero código TypeScript</strong> — só template.</p>
+      </div>
+
+      <div class="footer">
+        <div class="tags"><span class="ftag">#angular</span><span class="ftag">#performance</span><span class="ftag">#defer</span><span class="ftag">#frontend</span></div>
+        <span class="author">linkedin post</span>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

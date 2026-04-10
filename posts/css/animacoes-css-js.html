@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Animações CSS vs JS</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: #0f0f0f; display: flex; justify-content: center; align-items: center; min-height: 100vh; font-family: 'Menlo','Monaco','Courier New',monospace; padding: 40px 20px; }
+    .window { width: 100%; max-width: 680px; background: #1e1e1e; border-radius: 12px; overflow: hidden; box-shadow: 0 30px 80px rgba(0,0,0,.8); border: 1px solid #333; }
+    .titlebar { background: #2d2d2d; padding: 14px 18px; display: flex; align-items: center; gap: 8px; border-bottom: 1px solid #3a3a3a; }
+    .dot { width: 13px; height: 13px; border-radius: 50%; }
+    .dot-red { background: #ff5f57; } .dot-yellow { background: #febc2e; } .dot-green { background: #28c840; }
+    .titlebar-label { margin-left: 12px; color: #6b6b6b; font-size: 13px; }
+    .content { padding: 28px 32px 36px; }
+    .headline { color: #e2e2e2; font-size: 15px; font-weight: bold; margin-bottom: 20px; }
+    .headline span { color: #f472b6; }
+    .section-title { color: #6b6b6b; font-size: 11px; text-transform: uppercase; letter-spacing: 1.2px; margin-bottom: 10px; margin-top: 22px; }
+    .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+    .card { background: #252525; border: 1px solid #333; border-radius: 8px; padding: 14px 16px; }
+    .card-title { font-size: 12px; font-weight: bold; margin-bottom: 8px; }
+    .card.css .card-title { color: #38bdf8; }
+    .card.waa .card-title { color: #a78bfa; }
+    .card.js  .card-title { color: #fb923c; }
+    .pro { font-size: 11px; color: #34d399; padding: 3px 0; display: flex; gap: 6px; }
+    .con { font-size: 11px; color: #f87171; padding: 3px 0; display: flex; gap: 6px; }
+    .use-case { font-size: 11px; color: #9ca3af; margin-top: 8px; padding-top: 8px; border-top: 1px solid #2e2e2e; line-height: 1.5; }
+    .perf-table { background: #252525; border: 1px solid #333; border-radius: 8px; overflow: hidden; }
+    .perf-row { display: grid; grid-template-columns: 1.5fr 1fr 1fr 1fr; padding: 8px 14px; border-bottom: 1px solid #2e2e2e; font-size: 11px; }
+    .perf-row:last-child { border-bottom: none; }
+    .perf-row.header { color: #6b6b6b; font-size: 10px; text-transform: uppercase; background: #1e1e1e; }
+    .perf-row .prop { color: #e2e2e2; }
+    .good { color: #34d399; }
+    .ok { color: #facc15; }
+    .bad { color: #f87171; }
+    .conclusion { background: #252525; border-left: 3px solid #f472b6; border-radius: 0 8px 8px 0; padding: 14px 16px; }
+    .conclusion p { font-size: 12px; color: #9ca3af; line-height: 1.7; }
+    .conclusion p strong { color: #f472b6; }
+    .footer { margin-top: 24px; padding-top: 18px; border-top: 1px solid #2e2e2e; display: flex; justify-content: space-between; align-items: center; }
+    .tags { display: flex; flex-wrap: wrap; gap: 8px; }
+    .tag { font-size: 11px; color: #61dafb; background: #0d2233; padding: 3px 9px; border-radius: 4px; }
+    .author { font-size: 11px; color: #4b5563; }
+    a.back { display: inline-block; margin-bottom: 16px; color: #61dafb; font-size: 12px; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="window">
+    <div class="titlebar">
+      <div class="dot dot-red"></div><div class="dot dot-yellow"></div><div class="dot dot-green"></div>
+      <span class="titlebar-label">terminal — zsh</span>
+    </div>
+    <div class="content">
+      <a class="back" href="../../index.html">← voltar ao índice</a>
+      <p class="headline">Animações <span>performáticas</span> — CSS vs JS vs Web Animations API</p>
+
+      <p class="section-title">as 3 abordagens</p>
+      <div class="grid3">
+        <div class="card css">
+          <div class="card-title">CSS</div>
+          <div class="pro">✓ mais performático</div>
+          <div class="pro">✓ zero JS necessário</div>
+          <div class="con">✗ difícil de controlar</div>
+          <div class="con">✗ sem pause/reverse fácil</div>
+          <div class="use-case">Ideal: hovers, transitions simples, loaders</div>
+        </div>
+        <div class="card waa">
+          <div class="card-title">Web Animations API</div>
+          <div class="pro">✓ nativo no browser</div>
+          <div class="pro">✓ controle programático</div>
+          <div class="con">✗ API verbosa</div>
+          <div class="con">✗ menos ecossistema</div>
+          <div class="use-case">Ideal: animações controláveis sem libs</div>
+        </div>
+        <div class="card js">
+          <div class="card-title">JS (GSAP)</div>
+          <div class="pro">✓ máximo controle</div>
+          <div class="pro">✓ sequências complexas</div>
+          <div class="con">✗ +bundle size</div>
+          <div class="con">✗ pode travar main thread</div>
+          <div class="use-case">Ideal: timelines, efeitos avançados</div>
+        </div>
+      </div>
+
+      <p class="section-title">o que o browser pode animar sem custo (GPU)</p>
+      <div class="perf-table">
+        <div class="perf-row header"><span>propriedade</span><span>CSS</span><span>WAAPI</span><span>JS</span></div>
+        <div class="perf-row"><span class="prop">transform</span><span class="good">60fps</span><span class="good">60fps</span><span class="ok">60fps*</span></div>
+        <div class="perf-row"><span class="prop">opacity</span><span class="good">60fps</span><span class="good">60fps</span><span class="ok">60fps*</span></div>
+        <div class="perf-row"><span class="prop">width/height</span><span class="bad">layout</span><span class="bad">layout</span><span class="bad">layout</span></div>
+        <div class="perf-row"><span class="prop">background</span><span class="ok">paint</span><span class="ok">paint</span><span class="bad">paint+</span></div>
+      </div>
+
+      <p class="section-title">conclusão</p>
+      <div class="conclusion">
+        <p>Animate <strong>apenas transform e opacity</strong> para garantir 60fps. Animações de width, height e top/left causam layout recalculation e são lentas. Para efeitos simples, CSS puro. Para controle e sequências complexas, GSAP ou Web Animations API.</p>
+      </div>
+
+      <div class="footer">
+        <div class="tags"><span class="tag">#css</span><span class="tag">#javascript</span><span class="tag">#frontend</span><span class="tag">#performance</span></div>
+        <span class="author">linkedin post</span>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
