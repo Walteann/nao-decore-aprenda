@@ -1,126 +1,433 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>OnPush + ChangeDetectorRef</title>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
-    body { background: #0f0f0f; display: flex; justify-content: center; align-items: center; min-height: 100vh; font-family: 'Menlo','Monaco','Courier New',monospace; padding: 40px 20px; }
-    .window { width: 100%; max-width: 680px; background: #1e1e1e; border-radius: 12px; overflow: hidden; box-shadow: 0 30px 80px rgba(0,0,0,.8); border: 1px solid #333; }
-    .titlebar { background: #2d2d2d; padding: 14px 18px; display: flex; align-items: center; gap: 8px; border-bottom: 1px solid #3a3a3a; }
-    .dot { width: 13px; height: 13px; border-radius: 50%; }
-    .dot-red { background: #ff5f57; } .dot-yellow { background: #febc2e; } .dot-green { background: #28c840; }
-    .titlebar-label { margin-left: 12px; color: #6b6b6b; font-size: 13px; }
-    .content { padding: 28px 32px 36px; }
-    .headline { color: #e2e2e2; font-size: 15px; font-weight: bold; margin-bottom: 6px; }
-    .headline span { color: #dd0031; }
-    .subtitle { font-size: 12px; color: #6b6b6b; margin-bottom: 20px; }
-    .section-title { color: #6b6b6b; font-size: 11px; text-transform: uppercase; letter-spacing: 1.2px; margin-bottom: 10px; margin-top: 22px; }
-    pre { font-size: 11px; line-height: 1.6; color: #e2e2e2; white-space: pre-wrap; background: #0d1117; border-radius: 8px; padding: 14px 16px; }
-    .kw { color: #ff7b72; } .fn { color: #d2a8ff; } .str { color: #a5d6ff; } .cm { color: #8b949e; } .dec { color: #79c0ff; } .type { color: #79c0ff; }
-    .diagram { background: #252525; border: 1px solid #333; border-radius: 8px; padding: 16px; }
-    .diag-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
-    .diag-row:last-child { margin-bottom: 0; }
-    .diag-box { border-radius: 6px; padding: 8px 12px; font-size: 11px; text-align: center; flex: 1; }
-    .box-default { background: #2a1a1a; border: 1px solid #5a2a2a; color: #f87171; }
-    .box-onpush  { background: #0a2a1a; border: 1px solid #1a5a2a; color: #34d399; }
-    .box-label { color: #6b6b6b; font-size: 10px; width: 100px; flex-shrink: 0; }
-    .arrow { color: #4b5563; font-size: 14px; }
-    .when { background: #252525; border: 1px solid #333; border-radius: 8px; padding: 14px 16px; }
-    .when-row { font-size: 12px; padding: 6px 0; border-bottom: 1px solid #2e2e2e; display: flex; gap: 10px; color: #9ca3af; line-height: 1.5; }
-    .when-row:last-child { border-bottom: none; }
-    .when-row strong { color: #34d399; }
-    .when-row span.bad { color: #f87171; }
-    .conclusion { background: #252525; border-left: 3px solid #dd0031; border-radius: 0 8px 8px 0; padding: 14px 16px; }
-    .conclusion p { font-size: 12px; color: #9ca3af; line-height: 1.7; }
-    .conclusion p strong { color: #dd0031; }
-    .footer { margin-top: 24px; padding-top: 18px; border-top: 1px solid #2e2e2e; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
-    .tags { display: flex; flex-wrap: wrap; gap: 8px; }
-    .tag { font-size: 11px; color: #61dafb; background: #0d2233; padding: 3px 9px; border-radius: 4px; }
-    .author { font-size: 11px; color: #4b5563; }
-    a.back { display: inline-block; margin-bottom: 16px; color: #61dafb; font-size: 12px; text-decoration: none; }
+
+    @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Inter:wght@400;600;700;800&display=swap');
+
+    body {
+      background: #050811;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 48px;
+      padding: 48px 0 80px;
+      font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+    }
+
+    .slide {
+      width: 1080px;
+      height: 1350px;
+      background: #0a0e17;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .window {
+      width: 984px;
+      height: 1262px;
+      background: #0e1423;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1px solid #1c263c;
+      box-shadow: 0 32px 80px rgba(0,0,0,.9);
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ── titlebar ── */
+    .titlebar {
+      background: #131b2f;
+      padding: 0 32px;
+      height: 70px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
+      border-bottom: 1px solid #1c263c;
+      justify-content: space-between;
+    }
+    .dots { display: flex; gap: 10px; }
+    .dot { width: 18px; height: 18px; border-radius: 50%; }
+    .dot-r { background: #ff5f57; }
+    .dot-y { background: #febc2e; }
+    .dot-g { background: #28c840; }
+    .slide-badge {
+      font-family: 'JetBrains Mono', 'Courier New', monospace;
+      font-size: 20px;
+      color: #64748b;
+      background: #0a0e17;
+      border: 1px solid #1c263c;
+      padding: 5px 16px;
+      border-radius: 20px;
+    }
+
+    /* ── content ── */
+    .content {
+      padding: 44px 52px 40px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* ── tipografia ── */
+    .headline {
+      color: #f1f5f9;
+      font-size: 80px;
+      font-weight: 800;
+      line-height: 1.15;
+      margin-bottom: 30px;
+      letter-spacing: -1px;
+    }
+
+    .subtitle {
+      font-size: 36px;
+      color: #94a3b8;
+      line-height: 1.45;
+      margin-bottom: 32px;
+      font-weight: 700;
+    }
+
+    /* ── Cores Pillar (Angular Red & Performance Green) ── */
+    .color-ng { color: #dd0031; }
+    .border-ng { border-left-color: #dd0031 !important; }
+    .badge-ng { background: rgba(221, 0, 49, 0.15); color: #dd0031; border: 1px solid rgba(221, 0, 49, 0.3); }
+
+    .color-perf { color: #34d399; }
+    .border-perf { border-left-color: #34d399 !important; }
+    .badge-perf { display: inline-block; padding: 8px 16px; border-radius: 10px; font-weight: 700; font-size: 20px; font-family: 'JetBrains Mono', monospace; margin-bottom: 24px; background: rgba(52, 211, 153, 0.15); color: #34d399; border: 1px solid rgba(52, 211, 153, 0.3); }
+
+    /* ── blocos principais ── */
+    .text-block {
+      background: #131b2f;
+      border: 1px solid #1c263c;
+      border-left: 4px solid #1c263c;
+      border-radius: 0 12px 12px 0;
+      padding: 24px 28px;
+      margin-bottom: 24px;
+    }
+    .text-block.no-border {
+      border-left: 1px solid #1c263c;
+      border-radius: 12px;
+    }
+    .text-block p { font-size: 28px; color: #cbd5e1; line-height: 1.6; }
+    .text-block p strong { color: #f1f5f9; }
+
+    /* ── Bloco Exemplo ── */
+    .example-box {
+      background: #131b2f;
+      border: 1px solid #1c263c;
+      border-left: 6px solid #1c263c;
+      border-radius: 12px;
+      padding: 20px 24px;
+      margin-bottom: 14px;
+    }
+    .example-box .ex-title {
+      font-family: 'JetBrains Mono', 'Courier New', monospace;
+      font-size: 22px;
+      font-weight: 700;
+      margin-bottom: 10px;
+      letter-spacing: -0.5px;
+    }
+    .example-box p { font-size: 20px; color: #cbd5e1; line-height: 1.5; margin-bottom: 0px; }
+
+    /* ── code blocks ── */
+    .code-block {
+      background: #0d1117;
+      border: 1px solid #30363d;
+      border-radius: 12px;
+      padding: 16px 24px;
+      margin-bottom: 14px;
+      font-family: 'JetBrains Mono', 'Courier New', monospace;
+      font-size: 19px;
+      color: #c9d1d9;
+      overflow-x: hidden;
+      white-space: pre-wrap;
+      word-break: break-word;
+      line-height: 1.5;
+      box-shadow: inset 0 0 16px rgba(0,0,0,0.5);
+    }
+    .code-block::-webkit-scrollbar { display: none; }
+    .code-block .keyword { color: #ff7b72; }
+    .code-block .class { color: #d2a8ff; }
+    .code-block .string { color: #a5d6ff; }
+    .code-block .comment { color: #8b949e; font-style: italic; }
+    .code-block .decorator { color: #79c0ff; }
+    .code-block .property { color: #79c0ff; }
+    .code-block .func { color: #d2a8ff; }
+
+    /* ── Bloco O PORQUÊ ── */
+    .why-box {
+      background: rgba(19, 27, 47, 0.4);
+      border: 1px dashed #30363d;
+      border-radius: 12px;
+      padding: 18px 24px;
+      margin-top: 4px;
+      margin-bottom: 16px;
+      position: relative;
+    }
+    .why-box::before {
+      content: '';
+      position: absolute;
+      top: -1px; left: -1px; bottom: -1px; width: 6px;
+      border-radius: 12px 0 0 12px;
+      background: #34d399; /* default green */
+    }
+    
+    .why-box .why-title {
+      font-family: 'JetBrains Mono', 'Courier New', monospace;
+      font-size: 22px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .why-box p { font-size: 20px; color: #94a3b8; line-height: 1.55; }
+    .why-box p strong { color: #f1f5f9; font-weight: 700; }
+
+    /* ── footer ── */
+    .footer { margin-top: auto; padding-top: 22px; border-top: 1px solid #1c263c; display: flex; justify-content: flex-end; }
+    .author { font-size: 22px; color: #64748b; }
+    .author strong { color: #cbd5e1; }
+
+    /* ── print ── */
+    @media print {
+      * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+      @page { size: 1080px 1350px; margin: 0; }
+      html, body { background: #0a0e17; gap: 0; padding: 0; overflow: hidden; }
+      .slide { page-break-after: always; break-after: page; }
+    }
   </style>
 </head>
 <body>
+
+<!-- SLIDE 1: CAPA -->
+<div class="slide">
   <div class="window">
     <div class="titlebar">
-      <div class="dot dot-red"></div><div class="dot dot-yellow"></div><div class="dot dot-green"></div>
-      <span class="titlebar-label">terminal — zsh</span>
+      <div class="dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div>
+      <span class="slide-badge">1 / 6</span>
     </div>
-    <div class="content">
-      <a class="back" href="../../index.html">← voltar ao índice Angular</a>
-      <p class="headline"><span>OnPush</span> + ChangeDetectorRef na prática</p>
-      <p class="subtitle">o que ninguém explica direito sobre Change Detection</p>
-
-      <p class="section-title">Default vs OnPush — o que muda</p>
-      <div class="diagram">
-        <div class="diag-row">
-          <span class="box-label">Default</span>
-          <span class="arrow">→</span>
-          <div class="diag-box box-default">Qualquer evento na app → verifica TODOS os componentes</div>
-        </div>
-        <div class="diag-row">
-          <span class="box-label">OnPush</span>
-          <span class="arrow">→</span>
-          <div class="diag-box box-onpush">Só verifica quando: Input muda ref | Signal muda | async pipe emite | markForCheck()</div>
-        </div>
-      </div>
-
-      <p class="section-title">ativando OnPush</p>
-      <pre><span class="dec">@Component</span>({
-  selector: <span class="str">'app-card'</span>,
-  changeDetection: <span class="type">ChangeDetectionStrategy</span>.OnPush,
-  template: `&lt;p&gt;{{ product().name }}&lt;/p&gt;`
-})
-<span class="kw">export class</span> <span class="fn">CardComponent</span> {
-  <span class="cm">// ✅ Signal — OnPush detecta automaticamente</span>
-  product = <span class="fn">input</span>.required&lt;<span class="type">Product</span>&gt;()
-}</pre>
-
-      <p class="section-title">quando o OnPush não detecta — e como resolver</p>
-      <div class="when">
-        <div class="when-row">
-          <span class="bad">✗</span>
-          <span>Mutou o objeto sem trocar a referência: <strong>this.items.push(x)</strong> — OnPush não vê</span>
-        </div>
-        <div class="when-row">
-          <span class="bad">✗</span>
-          <span>setTimeout / setInterval sem async pipe — saem da zona do Angular</span>
-        </div>
-        <div class="when-row">
-          <strong>✓</strong>
-          <span>Use <strong>this.items = [...this.items, x]</strong> — nova referência, OnPush detecta</span>
-        </div>
-        <div class="when-row">
-          <strong>✓</strong>
-          <span>Ou injete <strong>ChangeDetectorRef</strong> e chame <strong>cdr.markForCheck()</strong> manualmente</span>
+    <div class="content" style="padding: 0; background: #0e1423; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative;">
+      
+      <div style="position: absolute; top: -10%; left: -20%; width: 600px; height: 600px; background: rgba(221, 0, 49, 0.15); filter: blur(120px); border-radius: 50%; pointer-events: none;"></div>
+      <div style="position: absolute; bottom: -10%; right: -20%; width: 500px; height: 500px; background: rgba(52, 211, 153, 0.1); filter: blur(100px); border-radius: 50%; pointer-events: none;"></div>
+      
+      <div style="z-index: 10; text-align: center; width: 100%; padding: 60px;">
+        <h1 style="color: #f1f5f9; font-size: 96px; font-weight: 800; line-height: 1.1; margin-bottom: 40px; letter-spacing: -2px;">
+          ANGULAR<br/><span style="color: #dd0031; text-shadow: 0 0 40px rgba(221, 0, 49, 0.4);">ON PUSH</span>
+        </h1>
+        
+        <h2 style="color: #94a3b8; font-size: 40px; font-weight: 600; line-height: 1.3; margin-bottom: 60px;">
+          O que ninguém explica direito<br/>sobre Change Detection e CDR.
+        </h2>
+        
+        <div style="background: rgba(19, 27, 47, 0.8); border: 1px solid #1c263c; padding: 24px 40px; border-radius: 100px; display: inline-block; box-shadow: 0 20px 40px rgba(0,0,0,0.5); backdrop-filter: blur(10px);">
+          <h2 style="color: #cbd5e1; font-size: 28px; font-weight: 600; line-height: 1.4; margin: 0; font-family: 'JetBrains Mono', monospace;">
+            Não decore. <strong style="color: #fff;">Aprenda no Código.</strong>
+          </h2>
         </div>
       </div>
-
-      <p class="section-title">CDR — as diferenças</p>
-      <pre><span class="cm">// markForCheck() — agenda verificação no próximo ciclo</span>
-<span class="cm">// use quando dados chegam de fora da zona (WebSocket, workers)</span>
-cdr.<span class="fn">markForCheck</span>()
-
-<span class="cm">// detectChanges() — verifica AGORA, síncrono</span>
-<span class="cm">// use com moderação — pode causar dupla detecção</span>
-cdr.<span class="fn">detectChanges</span>()
-
-<span class="cm">// detach() + reattach() — desliga a detecção manualmente</span>
-<span class="cm">// use em listas virtuais de alta frequência</span>
-cdr.<span class="fn">detach</span>()  <span class="cm">// para de observar</span>
-cdr.<span class="fn">reattach</span>() <span class="cm">// volta a observar</span></pre>
-
-      <p class="section-title">conclusão</p>
-      <div class="conclusion">
-        <p>Ative <strong>OnPush em todo componente novo</strong> — é o padrão mais seguro e mais rápido. Com Signals, você quase não precisa de CDR manual: o Angular sabe exatamente o que mudou e só atualiza o que precisa.</p>
-      </div>
-
-      <div class="footer">
-        <div class="tags"><span class="tag">#angular</span><span class="tag">#performance</span><span class="tag">#changedetection</span><span class="tag">#frontend</span></div>
-        <span class="author">linkedin post</span>
+      
+      <div style="position: absolute; bottom: 40px; right: 52px;">
+        <span class="author">by <strong>Walteann Costa</strong></span>
       </div>
     </div>
   </div>
+</div>
+
+<!-- SLIDE 2: CONCEITOS -->
+<div class="slide">
+  <div class="window">
+    <div class="titlebar">
+      <div class="dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div>
+      <span class="slide-badge">2 / 6</span>
+    </div>
+    <div class="content">
+      <p class="subtitle" style="color: #e2e8f0; margin-top: 40px;">Default vs OnPush: A verdadeira diferença</p>
+      
+      <div class="text-block no-border">
+        <p>A árvore de componentes do Angular possui um detector de mudanças embutido. O modo <strong style="color: #ff5f57;">Default</strong> verifica <strong>TODOS</strong> os componentes do App cada vez que um clique, evento ou setTimeout invisível ocorre na tela!</p>
+      </div>
+      
+      <div class="text-block border-perf">
+        <p>A estratégia <strong class="color-perf">OnPush</strong> desativa a varredura burra e só verifica e rerenderiza o componente SE (e somente se):<br/>
+          <span style="color: #32ade6;">1) A referência de um Input mudar</span><br/>
+          <span style="color: #ffd60a;">2) Um Signal sofrer alteração</span><br/>
+          <span style="color: #bf5af2;">3) O Async Pipe emitir valor no template</span><br/>
+          <span style="color: #34d399;">4) Você pedir manualmente (markForCheck)</span></p>
+      </div>
+
+      <div class="footer">
+        <span class="author">by <strong>Walteann Costa</strong></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 3: O GRANDE ERRO -->
+<div class="slide">
+  <div class="window">
+    <div class="titlebar">
+      <div class="dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div>
+      <span class="slide-badge">3 / 6</span>
+    </div>
+    <div class="content">
+      <span class="badge-perf">Cenário 1</span>
+      <p class="subtitle" style="margin-top: 5px; margin-bottom: 15px;"><span class="color-perf">Performance Lenta</span> - Sem OnPush 💻</p>
+
+      <div class="example-box border-ng">
+        <div class="ex-title color-ng">O Ralo de CPU Silencioso</div>
+        <p>O que evitar? Esquecer de colocar a flag de detecção para OnPush e deixar componentes engolirem processamento em repouso livremente.</p>
+      </div>
+
+      <div class="code-block"><span class="comment">// ❌ ERRADO: O Angular vai checar isso o tempo todo sem necessidade</span>
+<span class="decorator">@Component</span>({
+  <span class="property">selector</span>: <span class="string">'app-heavy-graph'</span>,
+  <span class="comment">// (Strategy ausente -> Assume DEFAULT)</span>
+  <span class="property">template</span>: <span class="string">`&lt;heavy-chart [data]="metrics()"&gt;&lt;/heavy-chart&gt;`</span>
+})
+<span class="keyword">export class</span> <span class="class">GraphComponent</span> {
+  metrics = <span class="func">input.required</span>&lt;<span class="class">Data</span>&gt;()
+}</div>
+
+      <div class="code-block" style="border-left: 4px solid #28c840;"><span class="comment">// ✅ CERTO: O cadeado é acionado! Com Signals, o OnPush é Perfeito.</span>
+<span class="decorator">@Component</span>({
+  <span class="property">selector</span>: <span class="string">'app-heavy-graph'</span>,
+  <span class="property">changeDetection</span>: <span class="class">ChangeDetectionStrategy</span>.<span class="property">OnPush</span>,
+  <span class="property">template</span>: <span class="string">`&lt;heavy-chart [data]="metrics()"&gt;&lt;/heavy-chart&gt;`</span>
+})
+<span class="keyword">export class</span> <span class="class">GraphComponent</span> { ... }</div>
+
+      <div class="why-box">
+        <div class="why-title color-perf">💡 O Porquê evitar:</div>
+        <p>Com <code>OnPush</code> ativado, a árvore do Angular ignora passagens desnecessárias naquele galho a não ser que os Inputs mudem. Em aplicações Enterprise e com Gráficos Complexos, isso é a diferença entre um App fluido 60 FPS e um "lento, travando".</p>
+      </div>
+
+      <div class="footer" style="margin-top: auto;">
+        <span class="author">by <strong>Walteann Costa</strong></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 4: MUTAÇÃO E FALHAS -->
+<div class="slide">
+  <div class="window">
+    <div class="titlebar">
+      <div class="dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div>
+      <span class="slide-badge">4 / 6</span>
+    </div>
+    <div class="content">
+      <span class="badge-perf">Cenário 2</span>
+      <p class="subtitle" style="margin-top: 5px; margin-bottom: 15px;"><span class="color-perf">Por que minha tela não atualizou?</span> 💻</p>
+
+      <div class="example-box border-ng">
+        <div class="ex-title color-ng">Mutação Escondida de Arrays</div>
+        <p>O que evitar? Mutar (modificar) arrays antigos achando que o componente pai OnPush vai repassar o evento de forma espontânea.</p>
+      </div>
+
+      <div class="code-block"><span class="comment">// ❌ ERRADO: Modificar a propriedade interna não alarma o OnPush</span>
+<span class="func">addItem</span>(newItem) {
+  <span class="comment">// O Pointer/Referência da memória do Array continua A MESMA.</span>
+  <span class="keyword">this</span>.usersList.<span class="func">push</span>(newItem);
+  <span class="comment">// O &lt;app-list [users]="usersList"&gt; nem vai ficar sabendo!</span>
+}</div>
+
+      <div class="code-block" style="border-left: 4px solid #28c840;"><span class="comment">// ✅ CERTO: Imutabilidade pura — Crie outra caixinha na memória.</span>
+<span class="func">addItem</span>(newItem) {
+  <span class="comment">// Usando Spread Array garantimos uma NOVA referência.</span>
+  <span class="comment">// O OnPush confere na porta: Novo Hash === Renderiza!</span>
+  <span class="keyword">this</span>.usersList = [...<span class="keyword">this</span>.usersList, newItem];
+}</div>
+
+      <div class="why-box">
+        <div class="why-title color-perf">💡 O Porquê evitar:</div>
+        <p>O Change Detection OnPush funciona com <strong>Checagem Rasa (Shallow Check)</strong> por eficiência extrema (ele não olha linha a linha do JSON pra ver o que mudou, ele foca no Hash Pointer Object RAM da Memória pai). Reatribua em vez de Mutar!</p>
+      </div>
+
+      <div class="footer" style="margin-top: auto;">
+        <span class="author">by <strong>Walteann Costa</strong></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 5: CHANGE DETECTOR REF -->
+<div class="slide">
+  <div class="window">
+    <div class="titlebar">
+      <div class="dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div>
+      <span class="slide-badge">5 / 6</span>
+    </div>
+    <div class="content">
+      <span class="badge-perf">Cenário 3</span>
+      <p class="subtitle" style="margin-top: 5px; margin-bottom: 15px;"><span class="color-perf">O Poder Oculto do CDR</span> - detectChanges 💻</p>
+
+      <div class="example-box border-ng">
+        <div class="ex-title color-ng">Forçando a Máquina de forma errada</div>
+        <p>O que evitar? Utilizar <code>cdr.detectChanges()</code> sincronamente à la louca paralisando outras renderizações em curso.</p>
+      </div>
+
+      <div class="code-block"><span class="comment">// ❌ ERRADO: detectChanges Síncrono</span>
+<span class="func">onExternalSocketEvent</span>(data) {
+  <span class="keyword">this</span>.status = data;
+  <span class="comment">// Bloqueia o navegador para forçar a check cycle nesse exato milissegundo</span>
+  <span class="keyword">this</span>.cdr.<span class="func">detectChanges</span>();
+}</div>
+
+      <div class="code-block" style="border-left: 4px solid #28c840;"><span class="comment">// ✅ CERTO: markForCheck Assíncrono</span>
+<span class="func">onExternalSocketEvent</span>(data) {
+  <span class="keyword">this</span>.status = data;
+  <span class="comment">// Apenas pinta o componente de verde: "Hey Angular, no seu</span>
+  <span class="comment">// próximo ciclo natural, por favor dê uma passadinha e atualize aqui"</span>
+  <span class="keyword">this</span>.cdr.<span class="func">markForCheck</span>();
+}</div>
+
+      <div class="why-box">
+        <div class="why-title color-perf">💡 O Porquê evitar:</div>
+        <p>Chamar o detector Síncrono do Angular desobedece a ordem top-down hierárquica e engessa a UI temporariamente. Use o <strong>markForCheck()</strong> quando receber WebSockets, SetTimeouts puros ou WorkerEvents para não brigar com a Framework.</p>
+      </div>
+
+      <div class="footer" style="margin-top: auto;">
+        <span class="author">by <strong>Walteann Costa</strong></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 6: CONCLUSÃO -->
+<div class="slide">
+  <div class="window">
+    <div class="titlebar">
+      <div class="dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div>
+      <span class="slide-badge">6 / 6</span>
+    </div>
+    <div class="content">
+      <p class="subtitle" style="color: #e2e8f0; margin-top: 40px;">O Veredito Final sobre Change Detection</p>
+      
+      <div class="text-block no-border">
+        <p>A partir do <strong>Angular 16+</strong>, os <code>Signals</code> vieram para revolucionar isso. Um Signal notifica diretamente a View qual nó granular mudou, driblando quase inteiramente a necessidade extrema de Injetar o ChangeDetectorRef manualmente. E isso é lindo.</p>
+      </div>
+      
+      <div class="text-block border-perf">
+        <p>No entanto:<br/><br/>
+        <strong>1. Use OnPush por Padrão em TODOS os seus novos componentes. (Tem Extensões de VSCode que ativam isso auto)</strong><br/><br/>
+        <strong>2. Substitua Subscriptions Async por Signals sempre que possível.</strong><br/><br/>
+        <strong>3. Se a UI não atualizar, verifique sua Imutabilidade e Hash Pointer em vez de desativar o OnPush!</strong></p>
+      </div>
+
+      <div class="footer">
+        <span class="author">by <strong>Walteann Costa</strong></span>
+      </div>
+    </div>
+  </div>
+</div>
+
 </body>
 </html>

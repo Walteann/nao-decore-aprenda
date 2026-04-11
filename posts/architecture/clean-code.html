@@ -284,7 +284,7 @@
         
         <div style="background: rgba(19, 27, 47, 0.8); border: 1px solid #1c263c; padding: 24px 40px; border-radius: 100px; display: inline-block; box-shadow: 0 20px 40px rgba(0,0,0,0.5); backdrop-filter: blur(10px);">
           <h2 style="color: #cbd5e1; font-size: 28px; font-weight: 600; line-height: 1.4; margin: 0; font-family: 'JetBrains Mono', monospace;">
-            Série: Não decore. <strong style="color: #fff;">Aprenda no Código.</strong>
+            Não decore. <strong style="color: #fff;">Aprenda no Código.</strong>
           </h2>
         </div>
       </div>
@@ -365,7 +365,7 @@
 
       <div class="example-box border-name">
         <div class="ex-title color-name">Variáveis Semânticas vs Adivinhação</div>
-        <p>O que evitar? Letras avulsas, listas purtadas e diminutivos criptografados.</p>
+        <p>O que evitar? Letras avulsas, listas soltas e diminutivos criptografados.</p>
       </div>
 
       <div class="code-block"><span class="comment">// ❌ ERRADO: Uma semana depois você não lembrará o que é D.</span>
@@ -569,7 +569,7 @@
         <p>O que evitar? Funções exigindo 4, 5 ou 6 argumentos posicionais quebrando ordens.</p>
       </div>
 
-      <div class="code-block"><span class="comment">// ❌ ERRADO: Imagina chamar isso errando a posicão de uma Type</span>
+      <div class="code-block"><span class="comment">// ❌ ERRADO: Imagina chamar isso errando a posição de uma Type</span>
 <span class="keyword">function</span> <span class="func">createUser</span>(name, age, email, role, avatar, status) {
   <span class="comment">...</span>
 }
@@ -685,7 +685,7 @@
 
       <div class="example-box border-comm">
         <div class="ex-title color-comm">Remendando Nomes Pífios</div>
-        <p>O que evitar? Escrever parágrafos explicar o que um IF horroroso significa.</p>
+        <p>O que evitar? Escrever parágrafos para explicar o que um IF horroroso significa.</p>
       </div>
 
       <div class="code-block"><span class="comment">// ❌ ERRADO: Usando comentários como muleta pra código bizarro</span>
@@ -750,7 +750,7 @@
 
       <div class="why-box comm">
         <div class="why-title color-comm">💡 O Porquê evitar:</div>
-        <p>O "Deixa aí que posso precisar amanha" vai acumulando poeira nos repositórios criando um medo visual brutal em recém-contratados ("Isso aqui tá comentado mas é importante? Eu deleto?"). É puro Lixo! Controle de versão (Git) existe 100% pra isso.</p>
+        <p>O "Deixa aí que posso precisar amanhã" vai acumulando poeira nos repositórios criando um medo visual brutal em recém-contratados ("Isso aqui tá comentado mas é importante? Eu deleto?"). É puro Lixo! Controle de versão (Git) existe 100% pra isso.</p>
       </div>
 
       <div class="footer" style="margin-top: auto;">
@@ -1052,7 +1052,7 @@
 
       <div class="why-box logic">
         <div class="why-title color-logic">💡 O Porquê evitar:</div>
-        <p>Ao espalhar "ifs pelados gigantes" o leitor gasta 10 segundos entendendo os andares (&&) para no final não saber **o que aquele combo** realmente significa para os Negócios da Empresa. Encapsular a conta gigante numa Constante nomeada gera fluidez imediata à abstração e brilha forte!</p>
+        <p>Ao espalhar "ifs pelados gigantes" o leitor gasta 10 segundos entendendo os andares (&&) para no final não saber <strong>o que aquele combo</strong> realmente significa para os Negócios da Empresa. Encapsular a conta gigante numa Constante nomeada gera fluidez imediata à abstração e brilha forte!</p>
       </div>
 
       <div class="footer" style="margin-top: auto;">
@@ -1083,6 +1083,7 @@
     <span class="keyword">case</span> <span class="string">'Dog'</span>: <span class="keyword">return</span> <span class="string">'Au Au'</span>;
     <span class="keyword">case</span> <span class="string">'Cat'</span>: <span class="keyword">return</span> <span class="string">'Miau'</span>;
     <span class="keyword">case</span> <span class="string">'Bird'</span>: <span class="keyword">return</span> <span class="string">'Piu'</span>;
+    <span class="keyword">default</span>: <span class="keyword">return</span> <span class="string">'Desconhecido'</span>;
   }
 }</div>
 
@@ -1129,7 +1130,7 @@
       </div>
       
       <div class="text-block border-dry">
-        <p>O Programador Pragmatico abomina escrever a mesma equação de CSS ou TypeScript duas vezes. Se você precisa aplicar o mesmo efeito de UI em 3 telas copiando as Divs em todas ellas... você falhou em abstrair componentes. O retrabalho será letal!</p>
+        <p>O Programador Pragmatico abomina escrever a mesma equação de CSS ou TypeScript duas vezes. Se você precisa aplicar o mesmo efeito de UI em 3 telas copiando as Divs em todas elas... você falhou em abstrair componentes. O retrabalho será letal!</p>
       </div>
 
       <div class="footer">
@@ -1195,7 +1196,7 @@
       <div class="code-block"><span class="comment">// ❌ ERRADO: A String flutua pelo sistema e quebra a cada Typo</span>
 <span class="class">localStorage</span>.setItem(<span class="string">'user_session_token'</span>, <span class="string">'abc'</span>);
 
-<span class="comment">// Outro componente recuperando e esbarrando numa telcla errada:</span>
+<span class="comment">// Outro componente recuperando e esbarrando numa tecla errada:</span>
 <span class="keyword">const</span> t = <span class="class">localStorage</span>.getItem(<span class="string">'user_sesion_token'</span>); <span class="comment">// Vai dar null!</span></div>
 
       <div class="code-block" style="border-left: 4px solid #28c840;"><span class="comment">// ✅ CERTO: A CONSTANTE governa a String Mágica do App!</span>
@@ -1274,7 +1275,7 @@
       </div>
       
       <div class="text-block border-err">
-        <p>Você não é pago apenas para escrever o "Caminho Feliz". A verdadeira robustez do Software nasce de como a Arquitetura Frontend prevê, engole e repõe a tela quando o Back-end soltar um 500 Interna Error. Retornar nulos silenciosos destrói debbugings futuros!</p>
+        <p>Você não é pago apenas para escrever o "Caminho Feliz". A verdadeira robustez do Software nasce de como a Arquitetura Frontend prevê, engole e repõe a tela quando o Back-end soltar um 500 Internal Server Error. Retornar nulos silenciosos destrói debuggings futuros!</p>
       </div>
 
       <div class="footer">
@@ -1458,7 +1459,7 @@
         <p>O que evitar? Crer cegamente que o Objeto que veio do JSON externo desceu íntegro.</p>
       </div>
 
-      <div class="code-block"><span class="comment">// ❌ ERRADO: Bater na parede e dar Crrash na Aplicação Frontend</span>
+      <div class="code-block"><span class="comment">// ❌ ERRADO: Bater na parede e dar Crash na Aplicação Frontend</span>
 <span class="keyword">function</span> <span class="func">getCity</span>(userResp) {
   <span class="comment">// Se o backend esquecer de mandar o Address... a Tela Cai!</span>
   <span class="keyword">return</span> userResp.profile.address.city;
@@ -1553,7 +1554,7 @@
 
       <div class="why-box data">
         <div class="why-title color-data">💡 O Porquê evitar:</div>
-        <p>Data Clumps ocorrem quando um grupo de Primitivos Data sempre transitam misteriosamente juntos pelas assinaturas de métodos (ruído excessivo). Eles naturalmente pertencem ao mesmo Escopo Conceitual. Você precisa agrupa-los em 1 único model "UserDto". Despejar tudo como Inputs soltos gera dor.</p>
+        <p>Data Clumps ocorrem quando um grupo de Primitivos Data sempre transitam misteriosamente juntos pelas assinaturas de métodos (ruído excessivo). Eles naturalmente pertencem ao mesmo Escopo Conceitual. Você precisa agrupá-los em 1 único model "UserDto". Despejar tudo como Inputs soltos gera dor.</p>
       </div>
 
       <div class="footer" style="margin-top: auto;">
@@ -1581,7 +1582,7 @@
       </div>
       
       <div class="text-block no-border">
-        <p>O Segredo: <strong style="color: #ffd60a;">Código limpo é como ler uma piada excelente. Não precisa de ninguém ali do seu lado para tentar explica-la no fim da linha!</strong>.</p>
+        <p>O Segredo: <strong style="color: #ffd60a;">Código limpo é como ler uma piada excelente. Não precisa de ninguém ali do seu lado para tentar explicá-la no fim da linha!</strong>.</p>
       </div>
 
       <div class="cta" style="margin-top: 40px;">
