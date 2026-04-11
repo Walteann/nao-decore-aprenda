@@ -24,4 +24,4 @@ Disallow: /posts/a11y/
 Disallow: /posts/tools/
 Disallow: /posts/webapis/
 
-Sitemap: https://SEU-DOMINIO.com/sitemap.xml
+Sitemap: https://nao-decore-aprenda.vercel.app/sitemap.xml

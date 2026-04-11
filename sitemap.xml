@@ -6,26 +6,26 @@
 
   <!-- Página principal -->
   <url>
-    <loc>https://SEU-DOMINIO.com/index.html</loc>
+    <loc>https://nao-decore-aprenda.vercel.app/index.html</loc>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
 
   <!-- Posts publicados -->
   <url>
-    <loc>https://SEU-DOMINIO.com/posts/angular/solid-angular.html</loc>
+    <loc>https://nao-decore-aprenda.vercel.app/posts/angular/solid-angular.html</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
 
   <url>
-    <loc>https://SEU-DOMINIO.com/posts/angular/angular-trackby.html</loc>
+    <loc>https://nao-decore-aprenda.vercel.app/posts/angular/angular-trackby.html</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
 
   <url>
-    <loc>https://SEU-DOMINIO.com/posts/architecture/clean-code.html</loc>
+    <loc>https://nao-decore-aprenda.vercel.app/posts/architecture/clean-code.html</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>

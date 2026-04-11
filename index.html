@@ -4,11 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Não decore, aprenda. — Walteann Costa</title>
-  <meta name="description" content="Portal central com 32 posts de Frontend para LinkedIn: Angular, JavaScript, CSS, React, Performance, Arquitetura, Acessibilidade e Web APIs." />
+  <meta name="theme-color" content="#0f0f0f" />
+  <link rel="icon" type="image/png" href="assets/favicon.png" />
+  <meta name="description" content="Guia prático para devs que querem entender a engenharia de software de verdade. Arquitetura, Front, Back, DevOps e muito mais — aprendendo com código real." />
   <meta name="author" content="Walteann Costa" />
-  <meta name="keywords" content="frontend, angular, javascript, css, react, performance, acessibilidade, web apis, linkedin posts" />
+  <meta name="keywords" content="desenvolvimento, frontend, backend, devops, arquitetura de software, performance, codigo limpo, linkedin posts" />
   <meta property="og:title" content="Não decore, aprenda. — Walteann Costa" />
-  <meta property="og:description" content="32 posts de Frontend para LinkedIn no estilo terminal macOS: Angular, JavaScript, CSS, React, Performance e mais." />
+  <meta property="og:description" content="Guia prático para devs que querem entender a engenharia de software de verdade. Arquitetura, Front, Back, DevOps e muito mais — aprendendo com código real." />
   <meta property="og:type" content="website" />
   <meta property="og:locale" content="pt_BR" />
   <meta property="og:image" content="https://nao-decore-aprenda.vercel.app/assets/og-cover.png" />
@@ -18,7 +20,7 @@
   <meta property="og:url" content="https://nao-decore-aprenda.vercel.app/" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Não decore, aprenda. — Walteann Costa" />
-  <meta name="twitter:description" content="32 posts de Frontend para LinkedIn no estilo terminal macOS: Angular, JavaScript, CSS, React, Performance e mais." />
+  <meta name="twitter:description" content="Guia prático para devs que querem entender a engenharia de software de verdade. Arquitetura, Front, Back, DevOps e muito mais — aprendendo com código real." />
   <meta name="twitter:image" content="https://nao-decore-aprenda.vercel.app/assets/og-cover.png" />
   <link rel="canonical" href="https://nao-decore-aprenda.vercel.app/" />
   <style>
@@ -255,11 +257,14 @@
       </div>
       <div class="header-content">
         <h1 class="header-title">Não decore, <span>aprenda.</span></h1>
-        <p class="header-sub">Todos os posts em um lugar — busque e filtre por linguagem ou categoria</p>
-        <div class="stats">
-          <div class="stat"><div class="stat-num">32</div><div class="stat-label">posts</div></div>
-          <div class="stat"><div class="stat-num">9</div><div class="stat-label">categorias</div></div>
-          <div class="stat"><div class="stat-num">∞</div><div class="stat-label">screenshots</div></div>
+        <p class="header-sub">Catálogo prático de padrões, arquitetura e boas práticas para Engenharia de Software.</p>
+        <div class="stats" style="gap: 14px;">
+          <div class="stat" style="font-size: 13px; font-weight: bold; color: #e2e2e2; display: flex; align-items: center; gap: 8px;">
+            <span>🧠</span> Arquitetura de Software Descomplicada
+          </div>
+          <div class="stat" style="font-size: 13px; font-weight: bold; color: #e2e2e2; display: flex; align-items: center; gap: 8px;">
+            <span>💻</span> Feito de Dev para Devs
+          </div>
         </div>
       </div>
     </header>
@@ -292,7 +297,7 @@
       <div class="grid" id="posts-grid">
 
         <!-- Angular -->
-        <article class="card" data-cat="angular"
+        <article class="card" data-cat="angular" data-date="2026-04-10T11:00"
                  data-title="S.O.L.I.D no Angular"
                  data-desc="Princípios aplicados a serviços, componentes e injeção de dependência">
           <a href="viewer.html?post=posts/angular/solid-angular">
@@ -304,7 +309,7 @@
           </a>
         </article>
 
-        <article class="card" data-cat="angular"
+        <article class="card" data-cat="angular" data-date="2026-04-10T10:00"
                  data-title="TrackBy no Angular"
                  data-desc="Como evitar re-renders desnecessários em listas com ngFor">
           <a href="viewer.html?post=posts/angular/angular-trackby">
@@ -573,7 +578,7 @@
           </a>
         </article>
 
-        <article class="card" data-cat="arch"
+        <article class="card" data-cat="arch" data-date="2026-04-10T12:00"
                  data-title="Clean Code no Frontend"
                  data-desc="Princípios de código limpo aplicados a componentes, funções e nomes">
           <a href="viewer.html?post=posts/architecture/clean-code">
@@ -702,12 +707,26 @@
     (function () {
       var searchInput = document.getElementById('search');
       var filterBtns  = document.querySelectorAll('.filter-btn');
-      var cards       = document.querySelectorAll('#posts-grid .card');
+      var grid        = document.getElementById('posts-grid');
       var counter     = document.getElementById('counter');
       var emptyState  = document.getElementById('empty-state');
       var emptyTerm   = document.getElementById('empty-term');
-      var total       = cards.length;
       var activeFilter = 'all';
+
+      // Ordena cards por data decrescente (sem data vai para o final)
+      var cardArr = Array.prototype.slice.call(grid.querySelectorAll('.card'));
+      cardArr.sort(function (a, b) {
+        var da = a.dataset.date || '';
+        var db = b.dataset.date || '';
+        if (da === db) return 0;
+        if (!da) return 1;
+        if (!db) return -1;
+        return db.localeCompare(da);
+      });
+      cardArr.forEach(function (c) { grid.appendChild(c); });
+
+      var cards = grid.querySelectorAll('.card');
+      var total = cards.length;
 
       function normalize(str) {
         return str.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
